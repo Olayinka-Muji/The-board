@@ -106,8 +106,6 @@ const clamp = n => Math.max(-1, Math.min(1, n));
 // this size (less if the window has no room). Then, section after section, the board rides down over the
 // words and uncovers them, lands under the next heading, and the page waits while it is written on.
 const BIGGER = innerWidth > 700 ? 1.15 : 1.07;
-// Between sections the board shrinks to TRAVEL times its size, then grows back as it lands (1 = no zoom)
-const TRAVEL = .72;
 const FOLLOW = 15, SPRING = FOLLOW*FOLLOW, DAMPING = 2*FOLLOW;   // lower FOLLOW = slower, softer glide
 let at = 0, vel = 0, goal = 0, lastT = 0, lastMouse = null;
 // The words are uncovered by the board: hidden below its top edge, blurred just above it, then sharp
@@ -154,16 +152,10 @@ const measure = () => {
   total = stops[stops.length-1].go;
   $("track").style.height = vh + total/PACE + "px";
   problem.y0 = rect(problem).top;
-  // Words below the board's landing place in the same section: they appear while the board waits there,
-  // instead of after it has ridden past them. Returns that landing's stop, or 0.
-  const dwellOf = (el, top) => { const sec = el.closest(".story"); for (let k = lands.length; k > 0; k--) if (!stops[k].round && sec.contains(lands[k-1]) && stops[k].y < top) return k; return 0; };
-  problem.dwell = dwellOf(problem, problem.y0);
   words = [...document.querySelectorAll(".story span")].map(el => {
     const r = el.getClientRects()[0];
-    return r ? {el, y: r.top + r.height*(1 + (r.left-page.left)/page.width), stop: stops.findIndex((p, i) => i && p.y > r.top), dwell: dwellOf(el, r.top), was: -1, rgb: el.dataset.rgb, shown: innerWidth <= 700 && !!el.closest("#started h2")} : null;
+    return r ? {el, y: r.top + r.height*(1 + (r.left-page.left)/page.width), stop: stops.findIndex((p, i) => i && p.y > r.top), was: -1, rgb: el.dataset.rgb, shown: innerWidth <= 700 && !!el.closest("#started h2")} : null;
   }).filter(Boolean);   // left to right along each line
-  const early = words.filter(w => w.dwell);
-  early.forEach((w, n) => w.late = n/Math.max(1, early.length-1));   // in reading order
   [label, ...slides.slice(1)].forEach((el, i) => words.push({el, stop: 1, was: -1, photo: true, late: Math.min(i, 3)*.15}));
   // people: tiles above the landing place are uncovered by the board, the rest appear as it lands
   const k = 1 + lands.findIndex(el => el.classList.contains("fit"));
@@ -196,10 +188,7 @@ const size = () => {
   if (!i) return 1 + (grown-1)*smooth((at-stops[0].still)/(stops[0].wait*.8));
   const a = stops[i-1], b = stops[i], near = b.y - RIDE() - vh*.25;
   // out of the photo row it grows straight away; otherwise it changes size as it lands
-  const base = a.s + (b.s-a.s)*(a.round ? smooth((m-a.m)/(vh*.55)) : smooth((m-near)/(b.m-near)));
-  // zoom out as it sets off, stay small on the way, zoom back in as it reaches the next landing
-  const away = Math.min(smooth((m-a.m)/(vh*.3)), 1-smooth((m-(b.m-vh*.45))/(vh*.45)));
-  return base*(1 - (1-TRAVEL)*away);
+  return a.s + (b.s-a.s)*(a.round ? smooth((m-a.m)/(vh*.55)) : smooth((m-near)/(b.m-near)));
 };
 // Which photo is in the middle: 0 = the board, then the photos, then the board again
 const spot = () => {
@@ -208,16 +197,12 @@ const spot = () => {
   return k + (f-k)*.35 + smooth(f-k)*.65;                         // lingers a little on each one
 };
 const rowX = f => { const k = Math.min(slides.length-2, Math.floor(f)); return mids[k] + (mids[k+1]-mids[k])*(f-k); };
-// has the board reached landing k (and stayed or moved on)?
-const landedAt = k => target() > k || (target() === k && at >= stops[k].still);
-// 0..1: how far through its wait at landing k the board is (1 once it has left)
-const waited = k => target() > k ? 1 : landedAt(k) ? clamp01((at-stops[k].still)/stops[k].wait) : 0;
 const reveal = () => {
   if (MAX < 3 || !document.documentElement.classList.contains("home")) return;
   const vh = innerHeight, band = vh*.3, i = target(), y = boardY(), m = moved();   // band: how long a word takes to come into focus
   const boost = i ? smooth((m - (stops[i].y - RIDE() - vh*.12))/(vh*.24))*(band+120) : 0;   // as it lands, the last lines become sharp too
   for (const w of words) {
-    const q = w.dwell ? Math.round(clamp01((waited(w.dwell) - .1 - w.late*.45)/.25)*50)/50 : w.stop < i ? 1 : w.photo && w.y == null ? (i < w.stop ? 0 : Math.round(clamp01((m - (stops[w.stop].y-RIDE()))/(stops[w.stop].m - (stops[w.stop].y-RIDE()))*1.45 - w.late)*50)/50) : Math.round(clamp01((y + (w.stop === i ? boost : 0) - w.y)/band)*50)/50;
+    const q = w.stop < i ? 1 : w.photo && w.y == null ? (i < w.stop ? 0 : Math.round(clamp01((m - (stops[w.stop].y-RIDE()))/(stops[w.stop].m - (stops[w.stop].y-RIDE()))*1.45 - w.late)*50)/50) : Math.round(clamp01((y + (w.stop === i ? boost : 0) - w.y)/band)*50)/50;
     if (w.shown) { if (w.was !== 1) { w.was = 1; w.el.style.color = `rgb(${w.rgb})`; w.el.style.textShadow = "none"; } continue; }
     if (q === w.was) continue;
     w.was = q;
@@ -252,7 +237,7 @@ const place = () => {
   names.forEach((el, i) => el.classList.toggle("on", d2 > [.3,.49,.62][i]));
   wall.classList.toggle("on", d3 > .35);
   css.toggle("bare", !css.contains("written") && !list.some(el => el.classList.contains("on")) && !names.some(el => el.classList.contains("on")) && !wall.classList.contains("on"));
-  problem.classList.toggle("struck", problem.dwell ? waited(problem.dwell) > .45 : y > problem.y0 + vh*.42);
+  problem.classList.toggle("struck", y > problem.y0 + vh*.42);
 };
 const travel = jump => {
   if (!document.documentElement.classList.contains("home")) { goal = at = vel = 0; $("page").style.cssText = stage.style.cssText = ""; return; }
