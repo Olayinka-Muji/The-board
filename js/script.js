@@ -154,7 +154,7 @@ const measure = () => {
   problem.y0 = rect(problem).top;
   words = [...document.querySelectorAll(".story span")].map(el => {
     const r = el.getClientRects()[0];
-    return r ? {el, y: r.top + r.height*(1 + (r.left-page.left)/page.width), stop: stops.findIndex((p, i) => i && p.y > r.top), was: -1, rgb: el.dataset.rgb, shown: innerWidth <= 700 && !!el.closest("#started h2")} : null;
+    return r ? {el, y: r.top + r.height*(1 + (r.left-page.left)/page.width), top: r.top, early: !!el.closest("#what .land ~ p"), stop: stops.findIndex((p, i) => i && p.y > r.top), was: -1, rgb: el.dataset.rgb, shown: innerWidth <= 700 && !!el.closest("#started h2")} : null;
   }).filter(Boolean);   // left to right along each line
   [label, ...slides.slice(1)].forEach((el, i) => words.push({el, stop: 1, was: -1, photo: true, late: Math.min(i, 3)*.15}));
   // people: tiles above the landing place are uncovered by the board, the rest appear as it lands
@@ -183,12 +183,16 @@ const boardY = () => {
   const a = stops[i-1], b = stops[i];
   return Math.min(b.y, m + a.c + (RIDE()-a.c)*smooth((m-a.m)/(innerHeight*1.1)));
 };
+// While travelling between sections the board shrinks to TRAVEL times its full size: raise it (up to 1) to shrink less
+const TRAVEL = innerWidth > 700 ? .6 : .72;
 const size = () => {
   const i = target(), m = moved(), vh = innerHeight;
   if (!i) return 1 + (grown-1)*smooth((at-stops[0].still)/(stops[0].wait*.8));
   const a = stops[i-1], b = stops[i], near = b.y - RIDE() - vh*.25;
-  // out of the photo row it grows straight away; otherwise it changes size as it lands
-  return a.s + (b.s-a.s)*(a.round ? smooth((m-a.m)/(vh*.55)) : smooth((m-near)/(b.m-near)));
+  if (i === 1) return a.s + (b.s-a.s)*smooth((m-near)/(b.m-near));   // into the photo row
+  // leaving a section it zooms out, travels small, and zooms back in as it lands
+  const small = grown*TRAVEL, out = a.s + (small-a.s)*smooth((m-a.m)/(vh*.3));
+  return out + (b.s-out)*smooth((m-near)/(b.m-near));
 };
 // Which photo is in the middle: 0 = the board, then the photos, then the board again
 const spot = () => {
@@ -201,8 +205,11 @@ const reveal = () => {
   if (MAX < 3 || !document.documentElement.classList.contains("home")) return;
   const vh = innerHeight, band = vh*.3, i = target(), y = boardY(), m = moved();   // band: how long a word takes to come into focus
   const boost = i ? smooth((m - (stops[i].y - RIDE() - vh*.12))/(vh*.24))*(band+120) : 0;   // as it lands, the last lines become sharp too
+  const after = i >= 2 && at >= stops[2].still;   // the board has landed in "What we do"
   for (const w of words) {
-    const q = w.stop < i ? 1 : w.photo && w.y == null ? (i < w.stop ? 0 : Math.round(clamp01((m - (stops[w.stop].y-RIDE()))/(stops[w.stop].m - (stops[w.stop].y-RIDE()))*1.45 - w.late)*50)/50) : Math.round(clamp01((y + (w.stop === i ? boost : 0) - w.y)/band)*50)/50;
+    let q = w.stop < i ? 1 :w.photo && w.y == null ? (i < w.stop ? 0 : Math.round(clamp01((m - (stops[w.stop].y-RIDE()))/(stops[w.stop].m - (stops[w.stop].y-RIDE()))*1.45 - w.late)*50)/50) : Math.round(clamp01((y + (w.stop === i ? boost : 0) - w.y)/band)*50)/50;
+    // the words under the "What we do" board come into focus as they scroll into view, before the board moves on
+    if (w.early && after) q = Math.max(q, Math.round(clamp01((vh*.94 - (w.top - m))/(vh*.16))*50)/50);
     if (w.shown) { if (w.was !== 1) { w.was = 1; w.el.style.color = `rgb(${w.rgb})`; w.el.style.textShadow = "none"; } continue; }
     if (q === w.was) continue;
     w.was = q;
@@ -237,7 +244,7 @@ const place = () => {
   names.forEach((el, i) => el.classList.toggle("on", d2 > [.3,.49,.62][i]));
   wall.classList.toggle("on", d3 > .35);
   css.toggle("bare", !css.contains("written") && !list.some(el => el.classList.contains("on")) && !names.some(el => el.classList.contains("on")) && !wall.classList.contains("on"));
-  problem.classList.toggle("struck", y > problem.y0 + vh*.42);
+  problem.classList.toggle("struck", y > problem.y0 + vh*.42 || i >= 2 && at >= stops[2].still && problem.y0 - m < vh*.76);
 };
 const travel = jump => {
   if (!document.documentElement.classList.contains("home")) { goal = at = vel = 0; $("page").style.cssText = stage.style.cssText = ""; return; }
