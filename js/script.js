@@ -106,6 +106,8 @@ const clamp = n => Math.max(-1, Math.min(1, n));
 // this size (less if the window has no room). Then, section after section, the board rides down over the
 // words and uncovers them, lands under the next heading, and the page waits while it is written on.
 const BIGGER = innerWidth > 700 ? 1.15 : 1.07;
+// The first board, under "Welcome on board", shrinks to FIRST times its size when you start scrolling: lower = smaller
+const FIRST = innerWidth > 700 ? .8 : .88;
 const FOLLOW = 15, SPRING = FOLLOW*FOLLOW, DAMPING = 2*FOLLOW;   // lower FOLLOW = slower, softer glide
 let at = 0, vel = 0, goal = 0, lastT = 0, lastMouse = null;
 // The words are uncovered by the board: hidden below its top edge, blurred just above it, then sharp
@@ -133,9 +135,9 @@ const measure = () => {
   longest = Math.max(1, page.bottom + page.top - vh);             // how far the page itself has to move
   start = rect(stage).top;
   ends = sections.map(el => rect(el).bottom); whatEnd = rect($("what")).bottom;
-  const c = Math.min(start, (vh - h*grown)/2);
+  const c = Math.min(start, (vh - h*FIRST)/2);
   const inRow = place1.offsetHeight/h;                         // board's size when it is one of the photos
-  stops = [{y: start, c, m: start-c, wait: vh*.28, s: grown}];
+  stops = [{y: start, c, m: start-c, wait: vh*.28, s: FIRST}];
   lands.forEach((el, i) => {
     const y = rect(el).top, fits = el.classList.contains("fit"), s = !i ? inRow : fits ? el.offsetHeight/h : i === lands.length-1 ? landed : grown, fit = i ? (vh - h*s)/2 : (vh - rect($("gallery")).height)/2 + y - rect($("gallery")).top;   // in the wall: the whole wall is centred
     stops.push({y, c: fit, s, round: !i || fits, m: Math.min(longest, y-fit), wait: vh*(!i ? .32*(slides.length-1) + .12 : i === lands.length-1 ? .3 : .55)});
@@ -187,7 +189,7 @@ const boardY = () => {
 const TRAVEL = innerWidth > 700 ? .6 : .72;
 const size = () => {
   const i = target(), m = moved(), vh = innerHeight;
-  if (!i) return 1 + (grown-1)*smooth((at-stops[0].still)/(stops[0].wait*.8));
+  if (!i) return 1 + (FIRST-1)*smooth((at-stops[0].still)/(stops[0].wait*.8));
   const a = stops[i-1], b = stops[i], near = b.y - RIDE() - vh*.25;
   if (i === 1) return a.s + (b.s-a.s)*smooth((m-near)/(b.m-near));   // into the photo row
   // leaving a section it zooms out, travels small, and zooms back in as it lands
