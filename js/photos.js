@@ -1,0 +1,31 @@
+// Every board photo, in album order. alt: what it says. pos: which part shows when a tile crops it. w, h: size in pixels.
+// To add one: put the file in images/photos and copy a line. The numbers in WALL (script.js) count from 1 down this list.
+self.BOARD_PHOTOS = [
+  {"src": "images/photos/01.webp", "alt": "Think outside the board, under a tree on campus", "pos": "50% 62%", "w": 607, "h": 1080},
+  {"src": "images/photos/02.webp", "alt": "Think outside the board", "pos": "50% 45%", "w": 810, "h": 1080},
+  {"src": "images/photos/03.webp", "alt": "Y'all better enjoy your weekend. Monday would be here in 30mins", "pos": "50% 58%", "w": 810, "h": 1080},
+  {"src": "images/photos/04.webp", "alt": "Education is the key. But to which padlock?", "pos": "50% 46%", "w": 810, "h": 1080},
+  {"src": "images/photos/05.webp", "alt": "What is morality? Everyone has a playbook of their desires and call it 'morals'", "pos": "50% 65%", "w": 810, "h": 1080},
+  {"src": "images/photos/06.webp", "alt": "Monday money: statement of result or statement of account. Both are paper. Choose wisely!", "pos": "50% 74%", "w": 810, "h": 1080},
+  {"src": "images/photos/07.webp", "alt": "August 28th. Tired. But sad birds still fly", "pos": "", "w": 828, "h": 651},
+  {"src": "images/photos/08.webp", "alt": "Name a murder weapon", "pos": "", "w": 810, "h": 1080},
+  {"src": "images/photos/09.webp", "alt": "To-do for the week", "pos": "50% 36%", "w": 810, "h": 1080},
+  {"src": "images/photos/10.webp", "alt": "Btw being frenzy about Jawwar is a sign of deficiency in intellect", "pos": "", "w": 810, "h": 1080},
+  {"src": "images/photos/11.webp", "alt": "My take: btw being frenzy about Jawwar is a sign of deficiency in intellect", "pos": "", "w": 607, "h": 1080},
+  {"src": "images/photos/12.webp", "alt": "How to come up with terrible ideas", "pos": "37% 50%", "w": 810, "h": 1080},
+  {"src": "images/photos/13.webp", "alt": "NFA. Btw, you can't invest your way into wealth", "pos": "", "w": 1080, "h": 810},
+  {"src": "images/photos/14.webp", "alt": "Although the world offers us a timeline of when certain milestones need to be accomplished, we do not have to agree to its terms", "pos": "", "w": 810, "h": 1080},
+  {"src": "images/photos/15.webp", "alt": "Did I see desire in your eyes, or only my own hunger staring back", "pos": "", "w": 1080, "h": 810},
+  {"src": "images/photos/16.webp", "alt": "Rational optimism is the only way out. Escape the cult of mediocrity", "pos": "50% 50%", "w": 1080, "h": 810},
+  {"src": "images/photos/17.webp", "alt": "A letter to the Most High", "pos": "50% 50%", "w": 1080, "h": 810},
+  {"src": "images/photos/18.webp", "alt": "Notion x The Board invites you to a creative session", "pos": "50% 50%", "w": 1080, "h": 810},
+  {"src": "images/photos/19.webp", "alt": "A BGS once said: objects in the mirror are closer than they appear", "pos": "", "w": 810, "h": 1080},
+  {"src": "images/photos/20.webp", "alt": "Notion x The Board, out on the path", "pos": "", "w": 810, "h": 1080},
+  {"src": "images/photos/21.webp", "alt": "Happy In-dependence Day", "pos": "", "w": 1080, "h": 810},
+  {"src": "images/photos/22.webp", "alt": "A student stands beside the board: Gen Z's (n.), a sad generation with happy pictures", "pos": "50% 45%", "w": 533, "h": 754},
+  {"src": "images/photos/23.webp", "alt": "A student points at the board: Hell is empty and all the devils are here", "pos": "50% 45%", "w": 530, "h": 754},
+  {"src": "images/photos/24.webp", "alt": "Someone crouches by the roadside to look at the board", "pos": "62% 42%", "w": 810, "h": 1080},
+  {"src": "images/photos/25.webp", "alt": "Word: Gen Z's (n.), a sad generation with happy pictures", "pos": "50% 50%", "w": 521, "h": 389},
+  {"src": "images/photos/26.webp", "alt": "First law of motion: guide", "pos": "55% 22%", "w": 657, "h": 1070},
+  {"src": "images/photos/27.webp", "alt": "2nd law of motion: guide till you guide. Corollary: no let your money finish", "pos": "25% 75%", "w": 912, "h": 1080}
+];
