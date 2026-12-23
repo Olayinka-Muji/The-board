@@ -24,13 +24,13 @@ const tile = n => {
   const p = PHOTOS[n-1], el = document.createElement("button"), img = new Image();
   el.className = "tile"; el.type = "button"; el.setAttribute("aria-label", "Open photo: " + p.alt);
   img.alt = ""; img.draggable = false; img.decoding = "async"; img.style.objectPosition = p.pos || "50% 50%"; img.src = p.src;
-  el.append(img); el.onclick = () => openPhoto(n-1);
+  el.append(img); el.onclick = () => openPhoto(n, el.closest("#crowd") ? CROWD : WALL);
   return el;
 };
 const column = (kind, ...tiles) => { const el = document.createElement("div"); el.className = kind; el.append(...tiles); return el; };
 const place1 = document.createElement("div"), place2 = document.createElement("div"), label = document.createElement("div"), all = document.createElement("button");
 place1.className = place2.className = "slot"; label.className = "tile label"; label.textContent = "our boards";
-all.className = "tile label"; all.type = "button"; all.textContent = `see all ${PHOTOS.length}`;
+all.className = "tile label"; all.type = "button"; all.textContent = `see all ${WALL.length}`;
 // First column: title and the board. Then tall, pair, tall, pair, pair. Last column: "see all" and the board again.
 const slides = [column("home", label, place1)], rest = WALL.map(tile);
 for (const n of [1, 2, 1, 2, 2]) slides.push(column(n === 1 ? "one" : "two", ...rest.splice(0, n)));
@@ -40,6 +40,8 @@ $("photos").append(...slides);
 /* ---------- People with the board ---------- */
 // Two comments people posted with a photo of the board, word for word
 const QUOTES = {q1: "Whoever set up this black board, you have my heart!", q2: "And stealing The Board was on someone To-Do List!"};
+// The photos in this second gallery, read from the data-p lists in index.html
+const CROWD = [...document.querySelectorAll("#crowd [data-p]")].flatMap(box => box.dataset.p.split(" ")).filter(k => !QUOTES[k]).map(Number);
 for (const box of document.querySelectorAll("#crowd [data-p]")) for (const k of box.dataset.p.split(" ")) {
   if (!QUOTES[k]) { const t = tile(+k); if (k === "24" || k === "27") t.classList.add("low"); box.append(t); continue; }
   const q = document.createElement("blockquote"), by = document.createElement("small");
@@ -47,24 +49,28 @@ for (const box of document.querySelectorAll("#crowd [data-p]")) for (const k of 
 }
 const crowd = [...document.querySelectorAll("#crowd .tile")];
 
-/* ---------- All the photos ---------- */
+/* ---------- The photo viewer: shows only the photos of the gallery it was opened from ---------- */
 const album = $("album"), big = $("big");
-let open1 = 0, fromWall = false;
-PHOTOS.forEach((p, i) => {
-  const b = document.createElement("button"), img = new Image(p.w, p.h);
-  b.type = "button"; img.alt = p.alt; img.loading = "lazy"; img.decoding = "async"; img.src = p.src;
-  b.append(img); b.onclick = () => { fromWall = false; showPhoto(i); };
-  $("grid").append(b);
-});
-const showPhoto = i => {
-  open1 = (i+PHOTOS.length)%PHOTOS.length;
-  const p = PHOTOS[open1], img = big.querySelector("img");
-  img.src = p.src; img.alt = p.alt; big.querySelector("span").textContent = `${open1+1} / ${PHOTOS.length}`;
+let open1 = 0, fromWall = false, set = [];
+const fill = nums => {   // nums: photo numbers, 1 = first photo
+  if (set === nums) return;
+  set = nums;
+  $("grid").replaceChildren(...nums.map((n, k) => {
+    const p = PHOTOS[n-1], b = document.createElement("button"), img = new Image(p.w, p.h);
+    b.type = "button"; img.alt = p.alt; img.loading = "lazy"; img.decoding = "async"; img.src = p.src;
+    b.append(img); b.onclick = () => { fromWall = false; showPhoto(k); };
+    return b;
+  }));
+};
+const showPhoto = k => {
+  open1 = (k+set.length)%set.length;
+  const p = PHOTOS[set[open1]-1], img = big.querySelector("img");
+  img.src = p.src; img.alt = p.alt; big.querySelector("span").textContent = `${open1+1} / ${set.length}`;
   album.classList.add("one-up");
 };
-const openPhoto = i => { fromWall = true; if (!album.open) album.showModal(); showPhoto(i); };
+const openPhoto = (n, nums) => { fromWall = true; fill(nums); if (!album.open) album.showModal(); showPhoto(nums.indexOf(n)); };
 const back = () => fromWall ? album.close() : album.classList.remove("one-up");
-all.onclick = () => { fromWall = false; album.classList.remove("one-up"); album.showModal(); album.scrollTop = 0; };
+all.onclick = () => { fromWall = false; fill(WALL); album.classList.remove("one-up"); album.showModal(); album.scrollTop = 0; };
 $("shut").onclick = e => { album.close(); if (e.detail) document.activeElement?.blur(); };   // no focus ring after a tap or click
 $("tiny").onclick = () => { fromWall = false; album.classList.remove("one-up"); };
 $("before").onclick = () => showPhoto(open1-1);
