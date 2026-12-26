@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>The Board admin</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="data:,">
+<style>
+@font-face{font-family:Outfit;font-weight:100 900;src:url(../wrapped/f/outfit.woff2) format("woff2")}
+@font-face{font-family:Hand;src:url(../wrapped/f/hand.woff2) format("woff2")}
+:root{color-scheme:dark;--red:#f00505;--line:#333}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:#000;color:#fff;font:400 16px/1.45 Outfit,"Century Gothic",sans-serif}
+main{max-width:980px;margin:0 auto;padding:28px 20px 60px}
+h1{margin:0;font-weight:500;font-size:clamp(32px,6vw,56px);line-height:1;letter-spacing:-.015em}
+h1 b{color:var(--red);font-weight:inherit}
+h2{margin:0;font-weight:500;font-size:22px}
+.hand{font-family:Hand,"Comic Sans MS",cursive}
+.note{color:#a2a2a2;font-size:14px}
+button,input{font:inherit;color:inherit}
+button{border:1px solid #fff;background:none;border-radius:99px;padding:6px 16px;cursor:pointer}
+button:hover{background:#fff;color:#000}
+button.red{background:var(--red);border-color:var(--red)}
+button.red:hover{background:#fff;border-color:#fff;color:#000}
+button:disabled{opacity:.5;cursor:default}
+input{width:100%;padding:10px 12px;border:1px solid #555;border-radius:10px;background:#111}
+input:focus{outline:2px solid var(--red);outline-offset:1px;border-color:transparent}
+:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+header{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;padding-bottom:18px;border-bottom:1px solid #fff}
+header .tools{display:flex;gap:8px;flex-wrap:wrap}
+#login{max-width:380px;margin:12vh auto 0}
+#login form{display:grid;gap:12px;margin-top:24px}
+#login label{display:grid;gap:4px;font-size:14px}
+#login .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.linkish{border:0;padding:0;background:none;color:#a2a2a2;text-decoration:underline;font-size:14px;border-radius:0}
+.linkish:hover{background:none;color:#fff}
+#say,#say2{min-height:1.4em;margin:0;font-size:14px}
+.stats{display:flex;gap:12px;margin:22px 0 8px;flex-wrap:wrap}
+.stat{flex:1 1 160px;border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.stat b{display:block;font-size:40px;font-weight:500;line-height:1.05}
+section{margin-top:34px}
+section>div:first-child{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+#answers{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px;margin:0;padding:0;list-style:none}
+#answers li{background:#222 linear-gradient(#ffffff08,#0000);border:6px solid #2b2b2b;border-radius:10px;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+#answers p{margin:0;font-size:22px;line-height:1.2;white-space:pre-wrap;overflow-wrap:anywhere}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top;overflow-wrap:anywhere}
+th{font-weight:500;color:#a2a2a2;font-size:13px}
+td a{color:#fff}
+.empty{border:1px dashed #555;border-radius:14px;padding:22px;text-align:center;color:#a2a2a2}
+[hidden]{display:none!important}
+</style></head><body>
+<main>
+
+<div id="login" hidden>
+ <h1>the board <b>admin.</b></h1>
+ <p class="note" id="lead">sign in to see what people wrote on the board and who joined the waiting list.</p>
+ <form id="auth">
+  <label>email<input id="email" type="email" autocomplete="username" required></label>
+  <label id="pwbox">password<input id="pw" type="password" autocomplete="current-password" minlength="8" required></label>
+  <div class="row"><button class="red" id="go">sign in</button><button type="button" class="linkish" id="mode">first time? create your account</button></div>
+  <button type="button" class="linkish" id="forgot" style="justify-self:start">forgot password</button>
+  <p id="say" role="status"></p>
+ </form>
+ <form id="newpw" hidden>
+  <label>new password<input id="pw2" type="password" autocomplete="new-password" minlength="8" required></label>
+  <div class="row"><button class="red">save new password</button></div>
+  <p id="say2" role="status"></p>
+ </form>
+</div>
+
+<div id="app" hidden>
+ <header>
+  <h1>the board <b>admin.</b></h1>
+  <div class="tools"><button type="button" id="reload">refresh</button><button type="button" id="out">sign out</button></div>
+ </header>
+ <p class="note" id="who"></p>
+ <div class="stats">
+  <div class="stat"><b id="n1">0</b>answers on the board</div>
+  <div class="stat"><b id="n2">0</b>on the waiting list</div>
+ </div>
+ <section>
+  <div><h2>what people wrote</h2><button type="button" id="csv1">download csv</button></div>
+  <ol id="answers"></ol>
+ </section>
+ <section>
+  <div><h2>waiting list</h2><button type="button" id="csv2">download csv</button></div>
+  <table><thead><tr><th>email</th><th>favourite board</th><th>joined</th></tr></thead><tbody id="list"></tbody></table>
+ </section>
+</div>
+
+</main>
+<script>
+{
+// Same Supabase project as the Wrapped page. The publishable key only lets visitors add rows;
+// reading them needs the owner's signed-in account, checked by the database itself.
+const BASE = "https://xdydlsdbcruwqsezmsvr.supabase.co", KEY = "sb_publishable_99pl9Z5YulY4EccejAeDKg_-DVi97Cj";
+const $ = id => document.getElementById(id);
+const say = (t, el = "say") => $(el).textContent = t;
+let session = JSON.parse(localStorage.getItem("board-session") || "null"), creating = false, rows = {answers: [], list: []};
+
+const call = async (path, {method = "GET", body, token} = {}) => {
+  const res = await fetch(BASE + path, {method, headers: {apikey: KEY, "Content-Type": "application/json", ...(token ? {Authorization: "Bearer " + token} : {})}, body: body && JSON.stringify(body)});
+  const data = await res.json().catch(() => null);
+  if (!res.ok) { const e = new Error(data?.msg || data?.error_description || data?.message || "error " + res.status); e.status = res.status; throw e; }
+  return data;
+};
+const keep = s => { session = s && {access: s.access_token, refresh: s.refresh_token, until: Date.now() + (s.expires_in - 60)*1000, email: s.user?.email}; session ? localStorage.setItem("board-session", JSON.stringify(session)) : localStorage.removeItem("board-session"); };
+const token = async () => {
+  if (!session) return null;
+  if (Date.now() < session.until) return session.access;
+  try { keep(await call("/auth/v1/token?grant_type=refresh_token", {method: "POST", body: {refresh_token: session.refresh}})); return session.access; }
+  catch { keep(null); return null; }
+};
+
+/* ---------- Signing in ---------- */
+const here = location.href.split("#")[0];
+$("mode").onclick = () => {
+  creating = !creating;
+  $("go").textContent = creating ? "create account" : "sign in";
+  $("mode").textContent = creating ? "already have an account? sign in" : "first time? create your account";
+  $("pw").autocomplete = creating ? "new-password" : "current-password";
+  $("forgot").hidden = creating; say("");
+};
+$("auth").onsubmit = async e => {
+  e.preventDefault();
+  const email = $("email").value.trim(), password = $("pw").value;
+  $("go").disabled = true; say(creating ? "creating your account..." : "signing in...");
+  try {
+    if (creating) {
+      const r = await call("/auth/v1/signup?redirect_to=" + encodeURIComponent(here), {method: "POST", body: {email, password}});
+      if (r.access_token) { keep(r); return open(); }
+      say("check your email and tap the confirm link, then come back here and sign in.");
+      $("mode").click(); say("check your email and tap the confirm link, then come back here and sign in.");
+    } else { keep(await call("/auth/v1/token?grant_type=password", {method: "POST", body: {email, password}})); open(); }
+  } catch (err) { say(/confirm/i.test(err.message) ? "confirm your email first: tap the link we sent you." : /invalid/i.test(err.message) ? "that email or password isn't right." : err.message); }
+  finally { $("go").disabled = false; }
+};
+$("forgot").onclick = async () => {
+  const email = $("email").value.trim();
+  if (!email) { say("type your email above first."); $("email").focus(); return; }
+  try { await call("/auth/v1/recover?redirect_to=" + encodeURIComponent(here), {method: "POST", body: {email}}); say("if that email has an account, a reset link is on its way."); }
+  catch (err) { say(err.message); }
+};
+// Coming back from an email link: the sign-in is in the address
+{
+  const h = new URLSearchParams(location.hash.slice(1));
+  if (h.get("access_token")) {
+    keep({access_token: h.get("access_token"), refresh_token: h.get("refresh_token"), expires_in: +h.get("expires_in") || 3600});
+    history.replaceState(null, "", here);
+    if (h.get("type") === "recovery") { $("login").hidden = false; $("auth").hidden = true; $("lead").textContent = "choose a new password."; $("newpw").hidden = false; }
+  } else if (h.get("error_description")) { history.replaceState(null, "", here); setTimeout(() => say(h.get("error_description")), 0); }
+}
+$("newpw").onsubmit = async e => {
+  e.preventDefault();
+  try { await call("/auth/v1/user", {method: "PUT", token: await token(), body: {password: $("pw2").value}}); $("newpw").hidden = true; $("auth").hidden = false; open(); }
+  catch (err) { say(err.message, "say2"); }
+};
+$("out").onclick = async () => { const t = session?.access; keep(null); if (t) call("/auth/v1/logout", {method: "POST", token: t}).catch(() => {}); show(false); };
+
+/* ---------- The responses ---------- */
+const when = s => new Date(s).toLocaleString(undefined, {day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit"});
+const show = on => { $("login").hidden = on; $("app").hidden = !on; if (!on) { $("auth").hidden = false; $("newpw").hidden = true; $("lead").textContent = "sign in to see what people wrote on the board and who joined the waiting list."; } };
+const open = async () => {
+  const t = await token();
+  if (!t) return show(false);
+  show(true); $("who").textContent = "loading...";
+  try {
+    const [owner, a, w] = await Promise.all([
+      call("/rest/v1/rpc/is_board_owner", {method: "POST", body: {}, token: t}),
+      call("/rest/v1/board_answers?select=created_at,answer&order=created_at.desc", {token: t}),
+      call("/rest/v1/board_waitlist?select=created_at,email,favourite_board&order=created_at.desc", {token: t}),
+    ]);
+    if (!owner) { $("who").textContent = `signed in as ${session.email || "this account"}, which can't see the responses. sign out and use the owner's account.`; rows = {answers: [], list: []}; }
+    else { rows = {answers: a, list: w}; $("who").textContent = `signed in as ${session.email || "the owner"} · updated ${when(Date.now())}`; }
+  } catch (err) {
+    if (err.status === 401) { keep(null); show(false); return say("you were signed out. sign in again."); }
+    $("who").textContent = "couldn't load the responses: " + err.message;
+  }
+  draw();
+};
+const draw = () => {
+  $("n1").textContent = rows.answers.length; $("n2").textContent = rows.list.length;
+  $("answers").replaceChildren(...rows.answers.map(r => {
+    const li = document.createElement("li"), p = document.createElement("p"), t = document.createElement("span");
+    p.className = "hand"; p.textContent = r.answer; t.className = "note"; t.textContent = when(r.created_at);
+    li.append(p, t); return li;
+  }));
+  if (!rows.answers.length) $("answers").innerHTML = '<li class="empty" style="grid-column:1/-1;border-style:dashed">nothing written on the board yet.</li>';
+  $("list").replaceChildren(...rows.list.map(r => {
+    const tr = document.createElement("tr"), a = document.createElement("a");
+    a.href = "mailto:" + r.email; a.textContent = r.email;
+    tr.append(...[a, r.favourite_board || "—", when(r.created_at)].map(v => { const td = document.createElement("td"); td.append(v); return td; }));
+    return tr;
+  }));
+  if (!rows.list.length) $("list").innerHTML = '<tr><td colspan="3" class="note">nobody on the waiting list yet.</td></tr>';
+};
+const csv = (name, head, data) => {
+  const cell = v => { let s = v == null ? "" : String(v); if (/^[=+\-@]/.test(s)) s = "'" + s; return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob(["\ufeff" + [head, ...data].map(r => r.map(cell).join(",")).join("\n")], {type: "text/csv"}));
+  a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+};
+$("csv1").onclick = () => csv("board-answers.csv", ["time", "answer"], rows.answers.map(r => [r.created_at, r.answer]));
+$("csv2").onclick = () => csv("board-waiting-list.csv", ["time", "email", "favourite board"], rows.list.map(r => [r.created_at, r.email, r.favourite_board]));
+$("reload").onclick = open;
+
+if ($("newpw").hidden) session ? open() : show(false);
+}
+</script>
+</body></html>

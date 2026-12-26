@@ -463,7 +463,7 @@ addEventListener("resize", () => { if (cards[now].id === "wipe") chalk(); });
 
 /* ---------- Back end: anyone can add a row, only the owner can read them ---------- */
 // Google Sheet: paste your Apps Script web app address here (it ends in /exec). See google-sheet/Code.gs.
-// Every answer and email is always saved to Supabase (read them at wrapped/responses.html);
+// Every answer and email is always saved to Supabase (read them at /admin);
 // with SHEET filled in, a copy also goes to the Google Sheet.
 const SHEET = "";
 const API = "https://xdydlsdbcruwqsezmsvr.supabase.co/rest/v1/", KEY = "sb_publishable_99pl9Z5YulY4EccejAeDKg_-DVi97Cj", preview = !!window.claude;
