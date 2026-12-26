@@ -20,13 +20,24 @@ h2{font-weight:500;font-size:calc(var(--u)*10.5);line-height:1.02;letter-spacing
 img{display:block;object-fit:cover}
 button,input{font:inherit;color:inherit}
 :focus-visible{outline:2px solid currentColor;outline-offset:3px}
-#music{position:fixed;z-index:9;bottom:max(14px,env(safe-area-inset-bottom));right:12px;display:flex;align-items:center;gap:6px}
+#music{position:fixed;z-index:9;bottom:max(14px,env(safe-area-inset-bottom));right:12px}
 #music[hidden]{display:none}
-#music button{display:grid;place-items:center;flex:none;width:40px;height:40px;padding:0;border:0;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;cursor:pointer;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
-#music svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-#sound .off,#sound[aria-pressed=false] .on{display:none}#sound[aria-pressed=false] .off{display:block}
-#music button:focus-visible{outline:2px solid #fff;outline-offset:2px}
-#songName{position:absolute;right:0;bottom:48px;max-width:70vw;padding:6px 12px;border-radius:99px;background:rgba(0,0,0,.55);color:#fff;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:0;transition:opacity .4s;pointer-events:none;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+/* the sound button: chalk-white bars on a black disc that dance while the song plays */
+#sound{position:relative;display:flex;align-items:center;justify-content:center;gap:3px;width:46px;height:46px;padding:0;border:1.5px solid rgba(255,255,255,.85);border-radius:50%;background:#000;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.35),0 0 0 3px rgba(240,5,5,0);transition:box-shadow .3s,border-color .3s}
+#sound:hover{box-shadow:0 4px 14px rgba(0,0,0,.35),0 0 0 3px rgba(240,5,5,.55)}
+#sound:focus-visible{outline:2px solid #fff;outline-offset:3px}
+#sound i{display:block;width:3px;height:6px;border-radius:2px;background:#fff;transition:height .3s}
+#sound i:nth-child(2){background:var(--red)}
+#sound.live i{animation:eq .9s ease-in-out infinite alternate}
+#sound.live i:nth-child(1){animation-duration:.7s}#sound.live i:nth-child(2){animation-duration:.95s;animation-delay:-.3s}
+#sound.live i:nth-child(3){animation-duration:.8s;animation-delay:-.5s}#sound.live i:nth-child(4){animation-duration:1.05s;animation-delay:-.2s}
+@keyframes eq{0%{height:5px}100%{height:20px}}
+#sound[aria-pressed=false]{border-color:rgba(255,255,255,.45)}
+#sound[aria-pressed=false] i{height:6px;opacity:.7}
+#sound::after{content:"";position:absolute;left:11px;right:11px;top:50%;height:2px;border-radius:2px;background:var(--red);rotate:-40deg;scale:0;transition:scale .25s}
+#sound[aria-pressed=false]::after{scale:1}
+@media (prefers-reduced-motion:reduce){#sound.live i{animation:none;height:14px}#sound.live i:nth-child(odd){height:9px}}
+#songName{position:absolute;right:0;bottom:54px;max-width:70vw;padding:6px 12px;border-radius:99px;background:rgba(0,0,0,.55);color:#fff;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:0;transition:opacity .4s;pointer-events:none;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 #songName.show{opacity:1}
 .credit{margin-top:1.2em;font-size:max(11px,calc(var(--u)*3));opacity:.55}
 #bars{position:fixed;z-index:9;top:12px;left:50%;transform:translateX(-50%);width:calc(var(--u)*90);display:flex;gap:4px}
@@ -377,10 +388,10 @@ img.zoom:focus-visible{outline:3px solid var(--red);outline-offset:-3px}
  <div><h2>to stay on board.</h2><p style="margin-top:.8em">leave your email and we'll tell you the day the board is back.</p></div>
  <div class="board"><form class="hand" novalidate><label for="email">write your email on the board</label><input id="email" type="email" inputmode="email" autocomplete="email" maxlength="200" placeholder="you@email.com"><button>put me on the list</button></form></div>
  <div><p id="said" role="status">only for news about The Board.</p><button class="go" id="again" type="button" style="background:none;border:1px solid #fff;margin-top:.8em">watch again</button></div>
-<p class="credit">music: Zolvi – Irreversible (freetouse.com) · Just Release Me (chosic.com)</p>
+<p class="credit">music: Zolvi – Irreversible (freetouse.com)</p>
 </div></section>
 </main>
-<div id="music" hidden><span id="songName" aria-live="polite"></span><button type="button" id="nextSong" aria-label="Next song"><svg viewBox="0 0 24 24"><path d="M5 5l10 7-10 7z"/><path d="M19 5v14"/></svg></button><button type="button" id="sound" aria-label="Music" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="on" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path class="off" d="M17 9l5 6M22 9l-5 6"/></svg></button></div>
+<div id="music" hidden><span id="songName" aria-live="polite"></span><button type="button" id="sound" aria-label="Music on: tap to mute" aria-pressed="true"><i></i><i></i><i></i><i></i></button></div>
 <dialog id="viewer" aria-label="Photo">
  <img alt=""><span id="vCount"></span><p id="vText"></p>
  <button type="button" id="vClose" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
@@ -554,31 +565,27 @@ try {
   }
 } catch {}
 
-/* ---------- Music: starts with the first tap (phones allow sound only after one), then plays the songs in turn ---------- */
+/* ---------- Music: Zolvi – Irreversible, on a loop, from the first tap (phones allow sound only after one) ---------- */
 {
-  const TRACKS = [["music/irreversible.mp3", "Irreversible · Zolvi"], ["music/just-release-me.mp3", "Just Release Me"]], VOLUME = .6;
-  const song = new Audio(), btn = $("sound"), box = $("music");
-  song.preload = "none"; song.volume = VOLUME;
-  let track = 0, started = false, wanted = true;
+  const SONG = "music/irreversible.mp3", NAME = "Irreversible · Zolvi", VOLUME = .6;
+  const song = new Audio(), btn = $("sound"), box = $("music"), name = $("songName");
+  song.preload = "none"; song.loop = true; song.volume = VOLUME;
+  let started = false, wanted = true;
   const play = () => song.play().then(() => { box.hidden = false; }).catch(() => {});
-  let nameTimer = 0;
-  const load = (k, say) => {
-    track = (k + TRACKS.length) % TRACKS.length; song.src = TRACKS[track][0];
-    if (say) { $("songName").textContent = "♪ " + TRACKS[track][1]; $("songName").classList.add("show"); clearTimeout(nameTimer); nameTimer = setTimeout(() => $("songName").classList.remove("show"), 2800); }
-  };
+  const bars = () => btn.classList.toggle("live", wanted && !song.paused);   // the bars dance only while it is heard
+  for (const t of ["playing", "pause", "ended"]) song.addEventListener(t, bars);
   const start = () => {
     if (started) return; started = true;
-    load(track); play();
+    song.src = SONG; play();
+    name.textContent = "♪ " + NAME; name.classList.add("show"); setTimeout(() => name.classList.remove("show"), 3000);
   };
-  song.addEventListener("ended", () => { load(track + 1, true); play(); });
-  $("nextSong").onclick = () => { load(track + 1, true); if (wanted) play(); };
   for (const t of ["pointerdown", "keydown"]) addEventListener(t, start, {once: true, capture: true});
   btn.onclick = () => {
     wanted = !wanted; song.muted = !wanted;
     btn.setAttribute("aria-pressed", wanted); btn.setAttribute("aria-label", wanted ? "Music on: tap to mute" : "Music off: tap to play");
     if (wanted && song.paused) play();
+    bars();
   };
-  btn.setAttribute("aria-label", "Music on: tap to mute");
   // quiet while the page is in the background, back when it returns
   document.addEventListener("visibilitychange", () => { if (!started) return; if (document.hidden) song.pause(); else if (wanted) play(); });
 }
