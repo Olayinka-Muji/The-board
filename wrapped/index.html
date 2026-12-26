@@ -105,9 +105,11 @@ button,input{font:inherit;color:inherit}
 <style>
 #wild .six{flex:1;min-height:0;display:grid;grid-template:repeat(3,minmax(0,1fr))/1fr 1fr;gap:3px;margin:0 calc(var(--u)*-3)}
 #wild img{width:100%;height:100%;min-height:0;border-radius:calc(var(--u)*4)}
+#wild .ask{margin-top:calc(var(--u)*-2);font-size:calc(var(--u)*6.5);color:var(--red)}
 </style>
 <section class="card white" id="wild"><div class="in">
  <h2>then it showed up everywhere.</h2>
+ <p class="hand ask">which ones do you recognize?</p>
  <div class="six"><img src="p/19.webp" alt="Board: A BGS once said: objects in the mirror are closer than they appear" style="object-position:50% 74%"><img src="p/wild-28.webp" alt="Board: How on earth is every author a #1 New York Times bestseller" style="object-position:50% 50%"><img src="p/wild-29.webp" alt="Board: Education is the key... But to which padlock?" style="object-position:50% 50%"><img src="p/wild-31.webp" alt="Board: Repel the decree with the decreed" style="object-position:50% 50%"><img src="p/wild-1.webp" alt="Board: Think outside the board" style="object-position:50% 50%"><img src="p/wild-24.webp" alt="Board: someone crouching by the road to look at the board" style="object-position:50% 50%"></div>
 </div></section>
 
@@ -128,13 +130,14 @@ button,input{font:inherit;color:inherit}
 #snap figure{position:relative;margin:0;min-height:0;overflow:hidden;border-radius:calc(var(--u)*4)}
 #snap figure:first-child{grid-column:1/-1}
 #snap img{width:100%;height:100%}
-#snap .zoom{display:block;width:100%;height:100%;padding:0;border:0;background:none;cursor:zoom-in}
-#snap .zoom:focus-visible{outline:3px solid #fff;outline-offset:-3px}
+img.zoom{cursor:zoom-in}
+img.zoom:focus-visible{outline:3px solid var(--red);outline-offset:-3px}
 /* A photo opened full screen */
 #viewer{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:rgba(0,0,0,.96);color:#fff;overflow:hidden}
 #viewer::backdrop{background:#000}
 #viewer img{position:absolute;inset:calc(var(--u)*14) calc(var(--u)*3) calc(var(--u)*18);width:calc(100% - var(--u)*6);height:calc(100% - var(--u)*32);object-fit:contain;touch-action:pan-y}
 #viewer p{position:absolute;left:0;right:0;bottom:calc(var(--u)*5);margin:0 auto;padding:0 1em;max-width:34em;text-align:center;font-size:max(14px,calc(var(--u)*3.8));opacity:.8}
+#viewer button[hidden]{display:none}
 #viewer button{position:absolute;display:grid;place-items:center;width:48px;height:48px;padding:0;border:1px solid rgba(255,255,255,.5);border-radius:50%;background:rgba(0,0,0,.4);cursor:pointer}
 #viewer button:hover{background:#fff;color:#000}
 #viewer svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -441,34 +444,43 @@ $("story").addEventListener("click", e => {
 });
 addEventListener("keydown", e => { if (e.target.matches("input,textarea") || $("viewer").open) return; if (e.key === "ArrowRight") go(now+1); if (e.key === "ArrowLeft") go(now-1); });
 
-/* ---------- "The ones that made people stop": tap a photo to see it whole ---------- */
+/* ---------- Pictures ---------- */
+document.querySelector("#count .wall").innerHTML = [1,3,4,5,6,7,9,10,12,13,14,15,16,17,18,19,21,25,23,26,27,30,28,31,22,2,11,20,29,24].map(n => `<img src="p/${n}.webp" alt="">`).join("");
+
+/* ---------- Tap a photo to see it whole: each card only pages through its own photos ---------- */
 {
-  const viewer = $("viewer"), vImg = viewer.querySelector("img"), shots = all("#snap figure img");
-  let i = 0;
+  const SETS = {idea: "#idea figure img", wild: "#wild .six img", count: "#count .wall img", snap: "#snap figure img", ask: "#ask .in > img",
+    monday: "#monday li img", laws: "#laws li img", deep: "#deep .pile img", people: "#people .shots img", stats: "#stats li img"};
+  const viewer = $("viewer"), vImg = viewer.querySelector("img");
+  let set = [], i = 0;
+  // the words for a photo: its own description, else the chalk line beside it
+  const words = img => (img.alt || img.closest("li")?.querySelector(".hand")?.textContent || "").replace(/^Board:\s*/, "");
   const show = k => {
-    i = (k + shots.length) % shots.length;
-    vImg.src = shots[i].src; vImg.alt = shots[i].alt;
-    $("vText").textContent = shots[i].alt.replace(/^Board:\s*/, "");
-    $("vCount").textContent = `${i+1} / ${shots.length}`;
+    i = (k + set.length) % set.length;
+    vImg.src = set[i].src; vImg.alt = set[i].alt;
+    $("vText").textContent = words(set[i]);
+    $("vCount").textContent = set.length > 1 ? `${i+1} / ${set.length}` : "";
+    $("vPrev").hidden = $("vNext").hidden = set.length < 2;
   };
-  shots.forEach((img, k) => {
-    const b = document.createElement("button");
-    b.type = "button"; b.className = "zoom"; b.setAttribute("aria-label", "View photo: " + img.alt.replace(/^Board:\s*/, ""));
-    img.replaceWith(b); b.append(img);
-    b.onclick = () => { show(k); viewer.showModal(); };
-  });
+  for (const q of Object.values(SETS)) {
+    const imgs = all(q);
+    imgs.forEach((img, k) => {
+      img.classList.add("zoom"); img.tabIndex = 0; img.setAttribute("role", "button");
+      img.setAttribute("aria-label", "View photo" + (words(img) ? ": " + words(img) : ""));
+      const open = e => { e.stopPropagation(); set = imgs; show(k); viewer.showModal(); };
+      img.addEventListener("click", open);   // stopped here, so the tap doesn't move the story on
+      img.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(e); } });
+    });
+  }
   $("vClose").onclick = () => viewer.close();
   $("vPrev").onclick = () => show(i-1);
   $("vNext").onclick = () => show(i+1);
   viewer.addEventListener("click", e => { if (e.target === viewer) viewer.close(); });   // a tap beside the photo closes it
-  viewer.addEventListener("keydown", e => { const d = {ArrowLeft: -1, ArrowRight: 1}[e.key]; if (d) { e.preventDefault(); show(i+d); } });
+  viewer.addEventListener("keydown", e => { const d = {ArrowLeft: -1, ArrowRight: 1}[e.key]; if (d && set.length > 1) { e.preventDefault(); show(i+d); } });
   let x0 = null;
   viewer.addEventListener("touchstart", e => x0 = e.touches.length === 1 ? e.touches[0].clientX : null, {passive: true});
-  viewer.addEventListener("touchend", e => { if (x0 === null) return; const d = e.changedTouches[0].clientX - x0; if (Math.abs(d) > 45) show(i + (d < 0 ? 1 : -1)); x0 = null; }, {passive: true});
+  viewer.addEventListener("touchend", e => { if (x0 === null || set.length < 2) return; const d = e.changedTouches[0].clientX - x0; if (Math.abs(d) > 45) show(i + (d < 0 ? 1 : -1)); x0 = null; }, {passive: true});
 }
-
-/* ---------- Pictures ---------- */
-document.querySelector("#count .wall").innerHTML = [1,3,4,5,6,7,9,10,12,13,14,15,16,17,18,19,21,25,23,26,27,30,28,31,22,2,11,20,29,24].map(n => `<img src="p/${n}.webp" alt="">`).join("");
 const PICKS = [[1, "think outside the board", "50% 62%"], [29, "education is the key. but to which padlock?", "55% 52%"], [30, "hey look! it's a bouncing blackboard", "52% 40%"], [7, "tired. but sad birds still fly", "50% 50%"], [5, "what is morality?", "50% 65%"], [9, "to-do for the week", "45% 38%"], [12, "how to come up with terrible ideas", "48% 47%"], [16, "rational optimism", "50% 50%"], [17, "a letter to the Most High", "50% 50%"], [25, "a sad generation with happy pictures", "50% 60%"], [28, "how on earth is every author a #1 bestseller?", "45% 35%"], [31, "repel the decree with the decreed", "48% 50%"], [23, "hell is empty and all the devils are here", "85% 70%"], [6, "monday money", "50% 77%"], [13, "NFA", "50% 50%"], [26, "first law of motion: guide", "55% 18%"], [27, "2nd law of motion: guide till you guide", "10% 82%"], [14, "we do not have to agree to its terms", "45% 42%"], [15, "did I see desire in your eyes", "30% 50%"], [21, "happy in-dependence day", "50% 50%"], [19, "objects in the mirror are closer than they appear", "50% 72%"], [3, "monday would be here in 30mins", "50% 58%"], [10, "btw, about Jawwar", "50% 53%"], [18, "Notion x The Board", "50% 50%"]];
 const grid = document.querySelector("#pick .grid");
 const choose = i => {
