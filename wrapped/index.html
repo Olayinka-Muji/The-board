@@ -126,6 +126,18 @@ button,input{font:inherit;color:inherit}
 #snap figure{position:relative;margin:0;min-height:0;overflow:hidden;border-radius:calc(var(--u)*4)}
 #snap figure:first-child{grid-column:1/-1}
 #snap img{width:100%;height:100%}
+#snap .zoom{display:block;width:100%;height:100%;padding:0;border:0;background:none;cursor:zoom-in}
+#snap .zoom:focus-visible{outline:3px solid #fff;outline-offset:-3px}
+/* A photo opened full screen */
+#viewer{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:rgba(0,0,0,.96);color:#fff;overflow:hidden}
+#viewer::backdrop{background:#000}
+#viewer img{position:absolute;inset:calc(var(--u)*14) calc(var(--u)*3) calc(var(--u)*18);width:calc(100% - var(--u)*6);height:calc(100% - var(--u)*32);object-fit:contain;touch-action:pan-y}
+#viewer p{position:absolute;left:0;right:0;bottom:calc(var(--u)*5);margin:0 auto;padding:0 1em;max-width:34em;text-align:center;font-size:max(14px,calc(var(--u)*3.8));opacity:.8}
+#viewer button{position:absolute;display:grid;place-items:center;width:48px;height:48px;padding:0;border:1px solid rgba(255,255,255,.5);border-radius:50%;background:rgba(0,0,0,.4);cursor:pointer}
+#viewer button:hover{background:#fff;color:#000}
+#viewer svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#vClose{top:16px;right:16px}#vPrev{left:12px;top:50%;translate:0 -50%}#vNext{right:12px;top:50%;translate:0 -50%}
+#vCount{position:absolute;top:28px;left:0;right:0;text-align:center;font-size:14px;opacity:.7}
 #snap figure::after{content:"";position:absolute;inset:0;background:#fff;opacity:0}
 #snap.on figure{animation:land .45s both cubic-bezier(.2,.8,.2,1);animation-delay:calc(.5s + var(--n)*.75s)}
 #snap.on figure::after{animation:flash .7s both ease-out;animation-delay:calc(.5s + var(--n)*.75s)}
@@ -353,6 +365,12 @@ button,input{font:inherit;color:inherit}
  <div><p id="said" role="status">only for news about The Board.</p><button class="go" id="again" type="button" style="background:none;border:1px solid #fff;margin-top:.8em">watch again</button> <a class="go" id="site" href="../index.html" style="display:inline-flex;align-items:center;text-decoration:none;color:#fff;background:none;border:1px solid #fff;margin-top:.8em">visit the site</a></div>
 </div></section>
 </main>
+<dialog id="viewer" aria-label="Photo">
+ <img alt=""><span id="vCount"></span><p id="vText"></p>
+ <button type="button" id="vClose" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+ <button type="button" id="vPrev" aria-label="Previous photo"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+ <button type="button" id="vNext" aria-label="Next photo"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+</dialog>
 
 
 <script>
@@ -419,7 +437,33 @@ $("story").addEventListener("click", e => {
   if (e.target.closest("button,canvas,form,a")) return;
   if (e.clientX < innerWidth*.3) go(now-1); else if (now < cards.length-1) go(now+1);
 });
-addEventListener("keydown", e => { if (e.target.matches("input,textarea")) return; if (e.key === "ArrowRight") go(now+1); if (e.key === "ArrowLeft") go(now-1); });
+addEventListener("keydown", e => { if (e.target.matches("input,textarea") || $("viewer").open) return; if (e.key === "ArrowRight") go(now+1); if (e.key === "ArrowLeft") go(now-1); });
+
+/* ---------- "The ones that made people stop": tap a photo to see it whole ---------- */
+{
+  const viewer = $("viewer"), vImg = viewer.querySelector("img"), shots = all("#snap figure img");
+  let i = 0;
+  const show = k => {
+    i = (k + shots.length) % shots.length;
+    vImg.src = shots[i].src; vImg.alt = shots[i].alt;
+    $("vText").textContent = shots[i].alt.replace(/^Board:\s*/, "");
+    $("vCount").textContent = `${i+1} / ${shots.length}`;
+  };
+  shots.forEach((img, k) => {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "zoom"; b.setAttribute("aria-label", "View photo: " + img.alt.replace(/^Board:\s*/, ""));
+    img.replaceWith(b); b.append(img);
+    b.onclick = () => { show(k); viewer.showModal(); };
+  });
+  $("vClose").onclick = () => viewer.close();
+  $("vPrev").onclick = () => show(i-1);
+  $("vNext").onclick = () => show(i+1);
+  viewer.addEventListener("click", e => { if (e.target === viewer) viewer.close(); });   // a tap beside the photo closes it
+  viewer.addEventListener("keydown", e => { const d = {ArrowLeft: -1, ArrowRight: 1}[e.key]; if (d) { e.preventDefault(); show(i+d); } });
+  let x0 = null;
+  viewer.addEventListener("touchstart", e => x0 = e.touches.length === 1 ? e.touches[0].clientX : null, {passive: true});
+  viewer.addEventListener("touchend", e => { if (x0 === null) return; const d = e.changedTouches[0].clientX - x0; if (Math.abs(d) > 45) show(i + (d < 0 ? 1 : -1)); x0 = null; }, {passive: true});
+}
 
 /* ---------- Pictures ---------- */
 document.querySelector("#count .wall").innerHTML = [1,3,4,5,6,7,9,10,12,13,14,15,16,17,18,19,21,25,23,26,27,30,28,31,22,2,11,20,29,24].map(n => `<img src="p/${n}.webp" alt="">`).join("");
