@@ -20,11 +20,14 @@ h2{font-weight:500;font-size:calc(var(--u)*10.5);line-height:1.02;letter-spacing
 img{display:block;object-fit:cover}
 button,input{font:inherit;color:inherit}
 :focus-visible{outline:2px solid currentColor;outline-offset:3px}
-#sound{position:fixed;z-index:9;bottom:max(14px,env(safe-area-inset-bottom));right:12px;display:grid;place-items:center;width:40px;height:40px;padding:0;border:0;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;cursor:pointer;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
-#sound[hidden]{display:none}
-#sound svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#music{position:fixed;z-index:9;bottom:max(14px,env(safe-area-inset-bottom));right:12px;display:flex;align-items:center;gap:6px}
+#music[hidden]{display:none}
+#music button{display:grid;place-items:center;flex:none;width:40px;height:40px;padding:0;border:0;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;cursor:pointer;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+#music svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #sound .off,#sound[aria-pressed=false] .on{display:none}#sound[aria-pressed=false] .off{display:block}
-#sound:focus-visible{outline:2px solid #fff;outline-offset:2px}
+#music button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+#songName{position:absolute;right:0;bottom:48px;max-width:70vw;padding:6px 12px;border-radius:99px;background:rgba(0,0,0,.55);color:#fff;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:0;transition:opacity .4s;pointer-events:none;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+#songName.show{opacity:1}
 .credit{margin-top:1.2em;font-size:max(11px,calc(var(--u)*3));opacity:.55}
 #bars{position:fixed;z-index:9;top:12px;left:50%;transform:translateX(-50%);width:calc(var(--u)*90);display:flex;gap:4px}
 #bars.ink i{background:#000}
@@ -377,7 +380,7 @@ img.zoom:focus-visible{outline:3px solid var(--red);outline-offset:-3px}
 <p class="credit">music: Zolvi – Irreversible (freetouse.com) · Just Release Me (chosic.com)</p>
 </div></section>
 </main>
-<button type="button" id="sound" aria-label="Music" aria-pressed="true" hidden><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="on" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path class="off" d="M17 9l5 6M22 9l-5 6"/></svg></button>
+<div id="music" hidden><span id="songName" aria-live="polite"></span><button type="button" id="nextSong" aria-label="Next song"><svg viewBox="0 0 24 24"><path d="M5 5l10 7-10 7z"/><path d="M19 5v14"/></svg></button><button type="button" id="sound" aria-label="Music" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="on" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path class="off" d="M17 9l5 6M22 9l-5 6"/></svg></button></div>
 <dialog id="viewer" aria-label="Photo">
  <img alt=""><span id="vCount"></span><p id="vText"></p>
  <button type="button" id="vClose" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
@@ -553,16 +556,22 @@ try {
 
 /* ---------- Music: starts with the first tap (phones allow sound only after one), then plays the songs in turn ---------- */
 {
-  const TRACKS = ["music/irreversible.mp3", "music/just-release-me.mp3"], VOLUME = .6;
-  const song = new Audio(), btn = $("sound");
+  const TRACKS = [["music/irreversible.mp3", "Irreversible · Zolvi"], ["music/just-release-me.mp3", "Just Release Me"]], VOLUME = .6;
+  const song = new Audio(), btn = $("sound"), box = $("music");
   song.preload = "none"; song.volume = VOLUME;
   let track = 0, started = false, wanted = true;
-  const play = () => song.play().then(() => { btn.hidden = false; }).catch(() => {});
+  const play = () => song.play().then(() => { box.hidden = false; }).catch(() => {});
+  let nameTimer = 0;
+  const load = (k, say) => {
+    track = (k + TRACKS.length) % TRACKS.length; song.src = TRACKS[track][0];
+    if (say) { $("songName").textContent = "♪ " + TRACKS[track][1]; $("songName").classList.add("show"); clearTimeout(nameTimer); nameTimer = setTimeout(() => $("songName").classList.remove("show"), 2800); }
+  };
   const start = () => {
     if (started) return; started = true;
-    song.src = TRACKS[track]; play();
+    load(track); play();
   };
-  song.addEventListener("ended", () => { track = (track + 1) % TRACKS.length; song.src = TRACKS[track]; play(); });
+  song.addEventListener("ended", () => { load(track + 1, true); play(); });
+  $("nextSong").onclick = () => { load(track + 1, true); if (wanted) play(); };
   for (const t of ["pointerdown", "keydown"]) addEventListener(t, start, {once: true, capture: true});
   btn.onclick = () => {
     wanted = !wanted; song.muted = !wanted;
