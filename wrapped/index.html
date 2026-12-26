@@ -20,6 +20,12 @@ h2{font-weight:500;font-size:calc(var(--u)*10.5);line-height:1.02;letter-spacing
 img{display:block;object-fit:cover}
 button,input{font:inherit;color:inherit}
 :focus-visible{outline:2px solid currentColor;outline-offset:3px}
+#sound{position:fixed;z-index:9;bottom:max(14px,env(safe-area-inset-bottom));right:12px;display:grid;place-items:center;width:40px;height:40px;padding:0;border:0;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;cursor:pointer;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+#sound[hidden]{display:none}
+#sound svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#sound .off,#sound[aria-pressed=false] .on{display:none}#sound[aria-pressed=false] .off{display:block}
+#sound:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.credit{margin-top:1.2em;font-size:max(11px,calc(var(--u)*3));opacity:.55}
 #bars{position:fixed;z-index:9;top:12px;left:50%;transform:translateX(-50%);width:calc(var(--u)*90);display:flex;gap:4px}
 #bars.ink i{background:#000}
 #bars i{flex:1;height:3px;border-radius:3px;background:#fff;opacity:.35}#bars i.past{opacity:1}
@@ -368,8 +374,10 @@ img.zoom:focus-visible{outline:3px solid var(--red);outline-offset:-3px}
  <div><h2>to stay on board.</h2><p style="margin-top:.8em">leave your email and we'll tell you the day the board is back.</p></div>
  <div class="board"><form class="hand" novalidate><label for="email">write your email on the board</label><input id="email" type="email" inputmode="email" autocomplete="email" maxlength="200" placeholder="you@email.com"><button>put me on the list</button></form></div>
  <div><p id="said" role="status">only for news about The Board.</p><button class="go" id="again" type="button" style="background:none;border:1px solid #fff;margin-top:.8em">watch again</button></div>
+<p class="credit">music: Zolvi – Irreversible (freetouse.com) · Just Release Me (chosic.com)</p>
 </div></section>
 </main>
+<button type="button" id="sound" aria-label="Music" aria-pressed="true" hidden><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="on" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path class="off" d="M17 9l5 6M22 9l-5 6"/></svg></button>
 <dialog id="viewer" aria-label="Photo">
  <img alt=""><span id="vCount"></span><p id="vText"></p>
  <button type="button" id="vClose" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
@@ -542,6 +550,29 @@ try {
     fetch(API + "board_visits", {method:"POST", headers:{apikey:KEY, "Content-Type":"application/json", Prefer:"return=minimal"}, body:JSON.stringify({page:"wrapped", visitor:who}), keepalive:true}).catch(() => {});
   }
 } catch {}
+
+/* ---------- Music: starts with the first tap (phones allow sound only after one), then plays the songs in turn ---------- */
+{
+  const TRACKS = ["music/irreversible.mp3", "music/just-release-me.mp3"], VOLUME = .6;
+  const song = new Audio(), btn = $("sound");
+  song.preload = "none"; song.volume = VOLUME;
+  let track = 0, started = false, wanted = true;
+  const play = () => song.play().then(() => { btn.hidden = false; }).catch(() => {});
+  const start = () => {
+    if (started) return; started = true;
+    song.src = TRACKS[track]; play();
+  };
+  song.addEventListener("ended", () => { track = (track + 1) % TRACKS.length; song.src = TRACKS[track]; play(); });
+  for (const t of ["pointerdown", "keydown"]) addEventListener(t, start, {once: true, capture: true});
+  btn.onclick = () => {
+    wanted = !wanted; song.muted = !wanted;
+    btn.setAttribute("aria-pressed", wanted); btn.setAttribute("aria-label", wanted ? "Music on: tap to mute" : "Music off: tap to play");
+    if (wanted && song.paused) play();
+  };
+  btn.setAttribute("aria-label", "Music on: tap to mute");
+  // quiet while the page is in the background, back when it returns
+  document.addEventListener("visibilitychange", () => { if (!started) return; if (document.hidden) song.pause(); else if (wanted) play(); });
+}
 
 /* ---------- What would you write? ---------- */
 const wForm = document.querySelector("#write form"), wBtn = wForm.querySelector("button"), wrote = t => $("wrote").textContent = t;
