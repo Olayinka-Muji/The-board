@@ -305,10 +305,19 @@ button,input{font:inherit;color:inherit}
 #write .row button{flex:none;border:0;border-radius:99px;background:var(--red);color:#fff;font-family:inherit;min-height:46px;padding:.25em 1.3em;font-size:max(17px,calc(var(--u)*5.6));cursor:pointer}
 #write .row button:disabled{opacity:.5}
 #wrote{margin:0;font-size:max(14px,calc(var(--u)*4));line-height:1.3}
+/* After "put it on the board": their words in chalk on the board, ready to screenshot */
+#write .onboard-wrap{display:none;filter:drop-shadow(0 10px 30px rgba(0,0,0,.5))}
+#write.done .onboard-wrap{display:block;animation:chalkin .6s ease-out}
+#write.done h2,#write.done textarea{display:none}
+#onboard{position:absolute;inset:15% 11% 17%;display:flex;align-items:center;justify-content:center;margin:0;text-align:center;color:#f3f1ee;line-height:1.12;white-space:pre-wrap;overflow-wrap:anywhere;text-shadow:0 0 1px rgba(255,255,255,.7),0 0 8px rgba(255,255,255,.18)}
+#write .onboard-wrap small{position:absolute;right:11%;bottom:10%;color:#fff;opacity:.55;font-size:max(11px,calc(var(--u)*3))}
+#write .redo{align-self:flex-start;border:0;padding:0;background:none;color:#cfc3cc;text-decoration:underline;font-family:inherit;font-size:max(14px,calc(var(--u)*4));cursor:pointer}
+@keyframes chalkin{from{opacity:0;transform:scale(.96)}}
 </style>
 <section class="card" id="write"><img class="slate" src="p/slate.webp" alt="A blackboard against a wall. In chalk: a blank slate, what would you write?"><div class="in">
  <h2>before you go, what would you write?</h2>
- <form class="hand" novalidate><textarea id="answer" maxlength="280" aria-label="What would you write on the board?" placeholder="write it here"></textarea><div class="row"><button>put it on the board</button><p id="wrote" role="status">no name attached.</p></div></form>
+ <div class="board onboard-wrap" aria-live="polite"><p class="hand" id="onboard"><span></span></p><small class="hand">the board</small></div>
+ <form class="hand" novalidate><textarea id="answer" maxlength="280" aria-label="What would you write on the board?" placeholder="write it here"></textarea><div class="row"><button>put it on the board</button><p id="wrote" role="status">no name attached.</p></div><button type="button" class="redo" hidden>write something else</button></form>
 </div></section>
 
 <style>
@@ -469,13 +478,23 @@ const save = async (table, row) => {
 /* ---------- What would you write? ---------- */
 const wForm = document.querySelector("#write form"), wBtn = wForm.querySelector("button"), wrote = t => $("wrote").textContent = t;
 $("answer").oninput = () => { if (wBtn.dataset.next !== undefined) { delete wBtn.dataset.next; wBtn.textContent = "put it on the board"; wrote("no name attached."); } };
+// Their words, written on the board as big as they fit
+const words = $("onboard").firstChild, redo = wForm.querySelector(".redo");
+const fit = () => {
+  if (!$("write").classList.contains("done")) return;
+  const box = $("onboard"); let px = box.clientHeight*.42;
+  do { words.style.fontSize = px + "px"; px *= .92; } while (px > 9 && (words.offsetHeight > box.clientHeight || words.offsetWidth > box.clientWidth));
+};
+const onBoard = text => { words.textContent = text; $("write").classList.add("done"); redo.hidden = false; fit(); };
+redo.onclick = () => { $("write").classList.remove("done"); redo.hidden = true; $("answer").value = ""; $("answer").dispatchEvent(new Event("input")); $("answer").focus(); };
+addEventListener("resize", fit);
 wForm.onsubmit = async e => {
   e.preventDefault(); if (wBtn.dataset.next !== undefined) return;   // already saved: the button now moves on
   const answer = $("answer").value.trim();
   if (!answer) { wrote("the board is still blank."); $("answer").focus(); return; }
   if (preview) return wrote("this preview can't save answers.");
   wBtn.disabled = true; wrote("writing it down...");
-  try { await save("board_answers", {answer}); $("answer").blur(); wrote("it's on the board."); wBtn.textContent = "next"; wBtn.dataset.next = ""; }
+  try { await save("board_answers", {answer}); $("answer").blur(); onBoard(answer); wrote("it's on the board. screenshot it."); wBtn.textContent = "next"; wBtn.dataset.next = ""; }
   catch { wrote("that didn't save. try again."); }
   finally { wBtn.disabled = false; }
 };
