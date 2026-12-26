@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>The Board Wrapped</title>
+<meta name="claude:search" content="The Board Wrapped: a tap-through year-end recap of what was written on a campus blackboard. Full-screen story cards in black, red and white with chalk handwriting: a gift box to tap open, real numbers, photos of the boards, a board you wipe clean, the biggest ask, a pick for board of the year, a recap card and an email waiting list.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+@font-face{font-family:Outfit;font-weight:100 900;src:url(f/outfit.woff2) format("woff2")}
+@font-face{font-family:Hand;src:url(f/hand.woff2) format("woff2")}
+:root{color-scheme:dark;--red:#f00505;--plum:#33283a;--u:min(1vw,.58vh)}
+@supports(height:1dvh){:root{--u:min(1vw,.58dvh)}}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;overflow:hidden;background:#000}
+body{font:400 calc(var(--u)*4.4)/1.35 Outfit,"Century Gothic",sans-serif;color:#fff;-webkit-tap-highlight-color:transparent}
+h1,h2,p,ol,ul{margin:0;padding:0;list-style:none}
+h2{font-weight:500;font-size:calc(var(--u)*10.5);line-height:1.02;letter-spacing:-.015em}
+.hand{font-family:Hand,"Comic Sans MS",cursive;line-height:1.12}
+.small{font-size:max(13px,calc(var(--u)*3.6));opacity:.8}
+img{display:block;object-fit:cover}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+#bars{position:fixed;z-index:9;top:12px;left:50%;transform:translateX(-50%);width:calc(var(--u)*90);display:flex;gap:4px}
+#bars.ink i{background:#000}
+#bars i{flex:1;height:3px;border-radius:3px;background:#fff;opacity:.35}#bars i.past{opacity:1}
+.card{position:fixed;inset:0;display:flex;justify-content:center;visibility:hidden;opacity:0;transition:opacity .35s,visibility .35s;user-select:none;-webkit-user-select:none}
+.card.on{visibility:visible;opacity:1}
+.in{position:relative;width:calc(var(--u)*100);height:100%;padding:calc(var(--u)*13) calc(var(--u)*6) calc(var(--u)*7);display:flex;flex-direction:column;gap:calc(var(--u)*5)}
+.red{background:var(--red)}.white{background:#fff;color:#000}.plum{background:var(--plum)}.black{background:#000}
+.on .in>*{animation:up .7s both cubic-bezier(.2,.8,.2,1)}
+.on .in>:nth-child(2){animation-delay:.15s}.on .in>:nth-child(3){animation-delay:.3s}.on .in>:nth-child(4){animation-delay:.45s}.on .in>:nth-child(5){animation-delay:.6s}
+@keyframes up{from{opacity:0;transform:translateY(calc(var(--u)*6))}}
+.board{position:relative;width:100%;aspect-ratio:1444/916;background:url(p/board.webp) 0 0/100% 100%}
+.push{margin-top:auto}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<div id="bars" aria-hidden="true"></div>
+<main id="story">
+
+<style>
+#intro,#boxing,#hello,#cover.on{transition-duration:1s}
+:is(#intro,#hello) .line,:is(#intro,#hello) .hello{position:absolute;inset:0;margin:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+:is(#intro,#hello) .line,:is(#intro,#hello) .hello p{font-size:calc(var(--u)*8.4);line-height:1.2;font-weight:400}
+:is(#intro,#hello) .line{display:grid;place-items:center;width:calc(var(--u)*84)}
+:is(#intro,#hello) .line span{text-wrap:balance}
+:is(#intro,#hello) em{font-style:normal;color:var(--red)}
+:is(#intro,#hello) .hello{gap:calc(var(--u)*7)}
+:is(#intro,#hello) .bb{position:relative;width:calc(var(--u)*94);aspect-ratio:1444/916}
+:is(#intro,#hello) .bb img{width:100%;height:100%;object-fit:fill;filter:brightness(1.7)}
+:is(#intro,#hello) .lg{position:absolute;left:10%;top:16%;width:80%}:is(#intro,#hello) .lg svg{display:block;width:100%}
+:is(#intro,#hello) .soft{opacity:0;transition:opacity 1.2s ease-in-out}
+:is(#intro,#hello) .soft.now{opacity:1}
+:is(#intro,#hello) .bb .soft.now{transition-duration:1.6s}
+</style>
+<section class="card black" id="intro">
+ <p class="line soft"><span>you didn't get here by <em>chance</em>.</span></p>
+ <p class="line soft"><span>you wanted to be here.</span></p>
+</section>
+
+<style>
+#boxing .early,#boxing .late{transition:opacity .7s}#boxing p{margin-top:.4em;font-size:calc(var(--u)*5.6)}
+#boxing .hint{position:absolute;left:0;right:0;bottom:calc(var(--u)*5);text-align:center;z-index:3}
+#boxing .words{position:relative;z-index:3}
+#boxing .late{position:absolute;left:0;top:0;opacity:0}#boxing .late h2{font-size:calc(var(--u)*16)}
+#boxing.open .early{opacity:0}#boxing.open .late{opacity:1;transition-delay:1.9s}
+#box{position:relative;display:block;width:calc(var(--u)*100);aspect-ratio:1;margin:auto calc(var(--u)*-6) calc(var(--u)*6);padding:0;border:0;background:none;cursor:pointer}
+#box>*{position:absolute;inset:0;width:100%;height:100%;transition:opacity .9s ease-in-out}
+#box .shut{inset:auto 3% 7%;width:94%;height:auto;-webkit-mask:linear-gradient(90deg,transparent,#000 7%);mask:linear-gradient(90deg,transparent,#000 7%)}
+#box .wide,#box .rise{opacity:0}#boxing.open .shut{opacity:0}#boxing.open .wide,#boxing.open .rise{opacity:1}
+#box .rise{clip-path:polygon(0 -150%,100% -150%,100% 51.26%,95.13% 51.26%,66.97% 73.29%,28.34% 58.12%,0 58.12%)}
+#box .rise img{position:absolute;left:45%;top:-13%;width:46%;height:auto;filter:grayscale(1);transform:translateY(112%)}
+#boxing.open .rise img{transform:none;transition:transform 2.4s .8s cubic-bezier(.25,.6,.2,1)}
+</style>
+<section class="card white" id="boxing"><div class="in">
+ <div class="words"><div class="early"><h2>happy boxing day.</h2><p>let's unwrap the box.</p></div><div class="late"><h2>oops.</h2><p>wrong kind of boxing.</p></div></div>
+ <span class="hint early">tap to open</span><button id="box" type="button" aria-label="Open the box"><img class="shut" src="p/box-shut.webp" alt="A black gift box with a ribbon"><img class="wide" src="p/box-open.webp" alt=""><span class="rise"><img src="p/box-gloves.webp" alt="A pair of boxing gloves"></span></button>
+</div></section>
+
+<section class="card black" id="hello">
+ <div class="hello"><p class="soft">welcome on board.</p><div class="bb"><img class="soft" src="p/board.webp" alt="A blackboard"><div class="lg soft"><svg viewBox="0 0 2047 952" role="img" aria-label="The Board"><path fill="#fff" fill-rule="evenodd" d="M1924.9 902.6L1924.8 854.2L1032.0 854.0L139.2 853.8L139.0 494.5L138.8 135.2L69.4 135.1L0.0 135.0L0.0 124.2L0.0 113.5L69.5 113.5L139.0 113.5L139.1 57.4L139.2 1.2L150.1 1.1L161.0 1.0L161.0 57.2L161.0 113.5L1053.6 113.6L1946.2 113.8L1946.5 473.0L1946.8 832.2L1996.5 832.5L2046.2 832.8L2046.4 843.4L2046.5 854.0L1996.6 854.1L1946.8 854.2L1946.6 902.6L1946.5 951.0L1935.8 951.0L1925.0 951.0L1924.9 902.6ZM1924.8 483.8L1924.8 135.2L1043.0 135.2L161.2 135.2L161.1 483.9L161.0 832.5L1042.9 832.4L1924.8 832.2L1924.8 483.8ZM295.5 629.5L295.5 540.0L387.4 540.0C467.5 540.0 479.7 540.1 482.9 540.8C498.4 544.0 511.2 553.7 517.9 567.2C522.0 575.5 523.1 580.5 523.1 590.0C523.1 603.5 518.8 614.9 510.3 623.9C509.0 625.3 507.9 626.6 508.0 626.7C508.2 626.7 509.4 627.7 510.9 628.7C514.3 631.2 521.3 638.7 523.4 642.2C528.1 650.0 531.0 660.0 531.0 668.7C531.0 682.0 525.7 694.9 516.3 704.3C508.7 711.8 500.5 716.0 488.6 718.5C486.7 718.8 456.9 719.0 390.7 719.0L295.5 719.0L295.5 629.5ZM632.8 718.5C625.6 717.2 623.4 716.8 620.0 715.9C611.7 713.8 601.7 709.3 594.2 704.5C574.5 691.6 559.9 670.2 555.6 648.0C555.3 646.5 554.8 644.1 554.5 642.6C554.2 641.1 554.0 635.2 554.0 629.5C554.0 623.8 554.2 617.9 554.5 616.4C554.8 614.9 555.3 612.5 555.6 611.0C555.9 609.5 556.3 607.7 556.5 607.0C556.7 606.3 557.2 604.7 557.5 603.5C557.8 602.3 558.3 600.8 558.5 600.2C558.7 599.7 559.2 598.5 559.5 597.5C562.4 589.5 569.7 577.3 576.1 570.1C587.0 557.8 603.1 547.6 618.0 543.5C619.2 543.2 620.8 542.7 621.5 542.5C622.8 542.1 626.4 541.4 632.0 540.5C637.7 539.6 854.1 539.8 860.2 540.7C874.0 542.8 888.4 548.5 899.5 556.4C905.6 560.7 916.3 571.4 920.6 577.5C927.4 587.1 933.1 600.3 935.5 612.2C937.6 623.2 937.5 638.2 935.2 648.0C935.1 648.7 934.7 650.3 934.4 651.5C932.3 660.4 926.3 673.5 920.6 681.5C914.4 690.2 903.4 700.5 894.5 705.8C891.6 707.6 883.7 711.5 881.2 712.5C877.7 713.9 875.6 714.7 874.2 715.0C873.4 715.2 871.5 715.7 870.0 716.1C868.5 716.6 865.7 717.1 863.8 717.5C861.8 717.8 859.0 718.3 857.5 718.5C854.1 719.1 636.2 719.1 632.8 718.5ZM939.8 718.6C939.6 718.3 940.9 714.7 942.6 710.5C943.8 707.7 944.3 706.3 946.5 700.5C947.4 698.2 948.3 695.7 948.5 695.1C948.8 694.5 949.2 693.5 949.5 692.9C949.7 692.3 950.8 689.3 952.0 686.2C954.6 679.3 954.7 679.0 955.4 677.4C956.5 674.8 956.9 673.7 958.5 669.5C959.4 667.2 960.3 664.7 960.5 664.1C960.8 663.5 961.2 662.5 961.5 661.9C961.7 661.3 962.8 658.3 964.0 655.2C965.2 652.2 966.3 649.2 966.6 648.5C966.9 647.8 967.3 646.8 967.5 646.2C967.7 645.7 968.1 644.7 968.4 644.0C968.7 643.3 969.6 640.8 970.5 638.5C971.4 636.2 972.3 633.8 972.5 633.2C972.7 632.7 974.1 629.2 975.5 625.5C976.9 621.8 978.3 618.4 978.5 617.9C978.8 617.4 979.0 616.8 979.0 616.5C979.0 616.2 979.4 615.0 979.9 613.9C980.5 612.7 981.6 609.8 982.5 607.5C983.4 605.2 984.3 602.8 984.5 602.2C984.7 601.7 986.1 598.2 987.5 594.5C988.9 590.8 990.3 587.4 990.5 586.9C990.8 586.4 991.0 585.8 991.0 585.5C991.0 585.2 991.4 584.0 991.9 582.9C992.5 581.7 993.6 578.8 994.5 576.5C995.4 574.2 996.3 571.8 996.5 571.2C996.7 570.7 998.1 567.2 999.5 563.5C1000.9 559.8 1002.3 556.4 1002.5 555.9C1002.8 555.4 1003.0 554.8 1003.0 554.5C1003.0 554.2 1003.8 552.4 1004.7 550.4C1007.8 543.7 1013.3 540.0 1020.2 540.0C1022.3 540.0 1024.6 540.3 1025.4 540.6C1032.6 543.5 1034.0 545.1 1037.9 555.2C1039.7 559.6 1041.3 563.7 1041.5 564.2C1041.7 564.8 1042.6 567.2 1043.5 569.5C1044.4 571.8 1045.5 574.7 1046.1 575.9C1046.6 577.0 1047.0 578.2 1047.0 578.5C1047.0 578.8 1047.2 579.4 1047.5 579.9C1047.7 580.4 1048.9 583.2 1050.0 586.2C1051.2 589.3 1052.3 592.3 1052.5 592.9C1052.8 593.5 1053.2 594.5 1053.5 595.1C1053.7 595.7 1054.6 598.2 1055.5 600.5C1056.4 602.8 1057.3 605.3 1057.5 605.9C1057.8 606.5 1058.2 607.5 1058.4 608.1C1058.7 608.7 1059.1 609.8 1059.4 610.5C1059.7 611.2 1060.8 614.2 1062.0 617.2C1063.2 620.3 1064.3 623.3 1064.6 624.0C1065.3 625.6 1065.5 626.3 1067.5 631.5C1068.4 633.8 1069.3 636.3 1069.5 636.9C1069.8 637.5 1070.2 638.6 1070.5 639.2C1070.8 639.9 1071.2 641.0 1071.5 641.6C1071.7 642.2 1072.8 645.2 1074.0 648.2C1076.6 655.2 1076.8 655.5 1077.4 657.0C1077.7 657.7 1078.6 660.2 1079.5 662.5C1081.7 668.3 1082.2 669.7 1083.4 672.5C1083.7 673.2 1084.8 676.2 1086.0 679.2C1087.2 682.3 1088.3 685.3 1088.5 685.9C1088.8 686.5 1089.2 687.5 1089.5 688.1C1089.7 688.7 1090.6 691.2 1091.5 693.5C1093.5 698.7 1093.7 699.4 1094.4 701.0C1094.7 701.7 1096.1 705.3 1097.5 709.0C1098.9 712.7 1100.3 716.1 1100.5 716.6C1101.8 719.0 1101.8 719.0 1089.6 719.0L1078.1 719.0L1077.0 716.1C1076.4 714.5 1075.7 712.7 1075.5 712.1C1075.2 711.5 1074.8 710.4 1074.5 709.8C1074.2 709.1 1073.8 708.0 1073.5 707.4C1073.3 706.8 1071.9 703.2 1070.5 699.5C1069.1 695.8 1067.7 692.3 1067.5 691.8C1067.3 691.2 1066.1 688.3 1065.0 685.4L1062.9 680.0L1020.4 680.0L978.0 680.0L977.1 682.1C976.5 683.3 975.2 686.7 974.0 689.8C971.2 697.1 971.2 697.0 970.5 698.8C969.8 700.5 969.7 700.6 967.0 707.8C964.6 714.1 964.1 715.4 963.4 716.6C963.2 717.1 963.0 717.8 963.0 718.2C963.0 718.9 961.4 719.0 951.5 719.0C945.2 719.0 940.0 718.8 939.8 718.6ZM1124.0 629.5L1124.0 540.0L1216.0 540.0C1279.8 540.0 1308.7 540.2 1310.6 540.5C1335.5 545.6 1352.0 565.3 1352.0 590.0C1352.0 614.1 1336.2 633.7 1312.3 639.2C1309.5 639.9 1304.9 640.0 1285.7 640.0C1272.9 640.0 1262.5 640.2 1262.5 640.4C1262.5 641.0 1265.7 643.7 1277.5 653.4C1287.6 661.6 1305.8 676.5 1318.2 686.7C1345.0 708.7 1354.4 716.4 1355.6 717.3C1356.4 717.8 1357.0 718.4 1357.0 718.6C1357.0 718.8 1349.4 719.0 1340.1 719.0L1323.2 719.0L1308.5 706.9C1300.4 700.2 1287.5 689.6 1279.8 683.3C1272.0 677.0 1264.0 670.3 1261.8 668.5C1251.2 659.7 1229.6 642.1 1228.2 641.1L1226.7 640.0L1186.5 640.1L1146.2 640.2L1146.0 679.5L1145.8 718.8L1134.9 718.9L1124.0 719.0L1124.0 629.5ZM1380.2 718.4C1380.1 718.0 1380.1 677.8 1380.1 629.0L1380.2 540.2L1457.2 540.1C1512.7 540.0 1535.4 540.1 1538.5 540.5C1552.8 542.4 1564.8 546.9 1576.8 554.8C1594.4 566.5 1606.9 583.2 1613.0 603.2C1614.6 608.5 1614.9 609.5 1615.4 613.0C1616.7 620.8 1617.0 623.8 1617.0 629.5C1617.0 632.8 1616.8 637.2 1616.5 639.2C1615.6 645.1 1614.9 649.2 1614.5 650.8C1614.2 651.6 1613.6 653.8 1613.0 655.8C1604.7 683.7 1581.7 706.7 1553.8 715.0C1551.8 715.6 1549.6 716.2 1548.8 716.5C1547.3 716.9 1543.7 717.5 1537.5 718.5C1532.2 719.3 1380.5 719.2 1380.2 718.4ZM489.0 696.3C499.1 692.3 505.6 685.7 508.3 676.4C509.3 673.2 509.4 664.5 508.5 661.7C505.4 652.1 498.3 644.6 489.2 641.6C484.5 640.0 480.8 639.9 399.0 640.1L317.2 640.2L317.1 668.9L317.0 697.5L401.9 697.4C482.0 697.2 486.9 697.2 489.0 696.3ZM860.2 696.4C866.6 694.8 869.8 693.8 870.2 693.4C870.5 693.2 871.0 693.0 871.4 693.0C872.7 693.0 880.7 688.9 885.2 685.8C890.8 682.2 899.9 673.2 903.4 667.9C908.2 660.7 911.9 652.4 913.4 645.2C913.7 643.9 914.2 641.7 914.5 640.4C915.2 637.4 915.2 621.6 914.5 618.6C914.2 617.3 913.7 615.1 913.4 613.8C908.4 590.1 887.7 569.3 863.5 563.6C862.3 563.3 860.0 562.8 858.5 562.4C854.4 561.4 637.3 561.4 632.5 562.4C611.0 566.7 594.7 578.1 584.5 595.8C583.1 598.1 582.0 600.2 582.0 600.3C582.0 600.4 581.6 601.5 581.0 602.6C579.6 605.8 577.6 612.0 576.7 616.4C575.6 621.4 575.4 637.3 576.4 641.8C577.2 645.0 579.9 654.3 580.5 655.5C580.8 655.9 581.9 658.2 583.0 660.5C592.0 678.8 610.3 692.4 631.8 696.4C636.6 697.4 634.8 697.3 748.5 697.3C844.3 697.2 857.6 697.1 860.2 696.4ZM1540.2 696.3C1541.9 695.9 1544.0 695.3 1545.0 695.1C1566.9 689.3 1584.7 672.2 1591.9 650.2C1592.9 647.4 1593.3 645.7 1594.5 639.6C1595.2 636.1 1595.2 623.1 1594.5 619.3C1592.5 608.4 1589.5 600.9 1583.5 591.8C1579.9 586.2 1572.7 578.6 1567.2 574.6C1561.2 570.2 1550.0 565.0 1543.2 563.6C1541.9 563.3 1539.7 562.8 1538.5 562.4C1536.8 562.0 1519.7 561.8 1469.1 561.6L1402.0 561.4L1402.0 629.5L1402.0 697.5L1469.6 697.3C1529.6 697.2 1537.6 697.1 1540.2 696.3ZM1054.0 657.2C1054.0 656.8 1053.8 656.1 1053.5 655.6C1053.3 655.1 1052.4 652.8 1051.5 650.5C1049.6 645.4 1049.3 644.7 1048.6 642.9C1047.5 640.3 1047.1 639.2 1045.0 633.8C1043.8 630.7 1042.7 627.7 1042.5 627.1C1042.2 626.5 1041.8 625.5 1041.5 624.9C1041.3 624.3 1040.4 621.8 1039.5 619.5C1038.6 617.2 1037.7 614.7 1037.5 614.1C1037.2 613.5 1036.8 612.4 1036.5 611.8C1036.2 611.1 1035.8 610.0 1035.5 609.4C1035.3 608.8 1034.2 605.8 1033.0 602.8C1031.8 599.7 1030.7 596.8 1030.5 596.2C1030.3 595.7 1029.2 592.8 1028.0 589.8C1026.8 586.7 1025.7 583.7 1025.4 583.0C1024.7 581.3 1024.4 580.5 1022.4 575.4C1021.5 573.0 1020.6 571.0 1020.4 571.0C1019.9 571.0 1020.1 570.7 1016.5 580.0C1013.2 588.7 1013.2 588.5 1012.6 590.0C1012.3 590.7 1011.2 593.7 1010.0 596.8C1008.8 599.8 1007.7 602.7 1007.5 603.2C1007.3 603.8 1005.9 607.3 1004.5 611.0C1003.1 614.7 1001.7 618.3 1001.4 619.0C1000.8 620.5 1000.7 620.8 998.0 627.8C996.8 630.8 995.7 633.7 995.5 634.2C995.3 634.8 993.9 638.3 992.5 642.0C989.1 650.8 989.2 650.6 988.6 652.0C987.8 654.0 986.5 657.5 986.5 657.8C986.5 657.9 1001.7 658.0 1020.2 658.0C1050.1 658.0 1054.0 657.9 1054.0 657.2ZM481.0 617.6C492.6 613.1 498.5 606.6 501.3 595.5C503.3 587.3 500.6 578.0 494.1 570.9C490.6 567.2 486.8 564.7 481.9 562.9L478.8 561.8L397.9 561.6L317.0 561.5L317.0 590.0L317.0 618.5L398.1 618.4C464.7 618.3 479.6 618.1 481.0 617.6ZM1309.8 617.6C1310.6 617.2 1311.8 616.6 1312.5 616.4C1320.2 613.2 1326.4 606.5 1328.9 598.7C1330.4 593.9 1330.4 586.0 1329.0 581.6C1326.0 572.5 1319.9 566.3 1310.5 562.9L1307.2 561.8L1226.6 561.6L1146.0 561.5L1146.0 590.0L1146.0 618.5L1227.1 618.4C1294.7 618.3 1308.5 618.1 1309.8 617.6ZM388.8 468.2C388.6 468.0 388.5 432.5 388.5 389.4L388.5 311.0L342.0 311.0L295.5 311.0L295.6 300.1L295.8 289.2L399.2 289.2L502.8 289.2L502.9 300.1L503.0 311.0L456.6 311.1L410.2 311.2L410.1 389.9L410.0 468.5L399.6 468.5C393.9 468.5 389.0 468.4 388.8 468.2ZM526.1 378.9L526.2 289.2L536.4 289.1C543.5 289.0 546.8 289.2 547.3 289.6C547.9 290.0 548.0 296.6 548.0 329.1L548.0 368.0L625.2 368.0L702.5 368.0L702.6 328.6L702.8 289.2L713.2 289.2L723.8 289.2L723.9 378.9L724.0 468.5L713.4 468.4L702.8 468.2L702.6 429.1L702.5 390.0L625.2 390.0L548.0 390.0L547.9 429.1L547.8 468.2L536.9 468.4L526.0 468.5L526.1 378.9ZM747.1 378.9L747.2 289.2L883.8 289.2L1020.2 289.2L1020.4 300.1L1020.5 311.0L894.5 311.0L768.5 311.0L768.5 339.5L768.5 368.0L894.5 368.0L1020.5 368.0L1020.4 378.9L1020.2 389.8L894.4 389.9L768.5 390.0L768.6 418.4L768.8 446.8L894.6 446.9L1020.5 447.0L1020.4 457.6L1020.2 468.2L883.6 468.4L747.0 468.5L747.1 378.9ZM1786.2 341.0C1769.7 338.7 1755.3 327.0 1750.1 311.7C1748.0 305.5 1747.8 303.8 1747.8 296.2C1747.7 288.7 1748.0 287.0 1750.1 280.8C1758.0 257.7 1784.8 245.3 1808.2 253.9C1825.5 260.2 1838.1 278.1 1838.0 296.3C1838.0 301.0 1836.0 310.3 1834.5 313.1C1834.2 313.6 1834.0 314.2 1834.0 314.5C1834.0 314.7 1832.9 316.9 1831.5 319.3C1825.2 329.9 1814.7 337.6 1802.5 340.4C1799.3 341.2 1789.9 341.5 1786.2 341.0Z"/></svg></div></div></div>
+</section>
+
+<style>
+#cover .in{justify-content:space-between;padding-top:calc(var(--u)*16)}
+#cover h1{font-weight:500;font-size:calc(var(--u)*23.5);line-height:.86;letter-spacing:-.045em}
+#cover .board{width:92%;margin-left:4%;rotate:-4deg}
+#cover svg{position:absolute;left:10%;top:16%;width:80%}
+.go{align-self:flex-start;border:0;border-radius:99px;background:var(--red);color:#fff;padding:.6em 1.4em;min-height:48px;cursor:pointer;font-weight:500}
+</style>
+<section class="card black" id="cover"><div class="in">
+ <h1>the board wrapped</h1>
+ <div class="board"><svg viewBox="0 0 2047 952" role="img" aria-label="The Board"><path fill="#fff" fill-rule="evenodd" d="M1924.9 902.6L1924.8 854.2L1032.0 854.0L139.2 853.8L139.0 494.5L138.8 135.2L69.4 135.1L0.0 135.0L0.0 124.2L0.0 113.5L69.5 113.5L139.0 113.5L139.1 57.4L139.2 1.2L150.1 1.1L161.0 1.0L161.0 57.2L161.0 113.5L1053.6 113.6L1946.2 113.8L1946.5 473.0L1946.8 832.2L1996.5 832.5L2046.2 832.8L2046.4 843.4L2046.5 854.0L1996.6 854.1L1946.8 854.2L1946.6 902.6L1946.5 951.0L1935.8 951.0L1925.0 951.0L1924.9 902.6ZM1924.8 483.8L1924.8 135.2L1043.0 135.2L161.2 135.2L161.1 483.9L161.0 832.5L1042.9 832.4L1924.8 832.2L1924.8 483.8ZM295.5 629.5L295.5 540.0L387.4 540.0C467.5 540.0 479.7 540.1 482.9 540.8C498.4 544.0 511.2 553.7 517.9 567.2C522.0 575.5 523.1 580.5 523.1 590.0C523.1 603.5 518.8 614.9 510.3 623.9C509.0 625.3 507.9 626.6 508.0 626.7C508.2 626.7 509.4 627.7 510.9 628.7C514.3 631.2 521.3 638.7 523.4 642.2C528.1 650.0 531.0 660.0 531.0 668.7C531.0 682.0 525.7 694.9 516.3 704.3C508.7 711.8 500.5 716.0 488.6 718.5C486.7 718.8 456.9 719.0 390.7 719.0L295.5 719.0L295.5 629.5ZM632.8 718.5C625.6 717.2 623.4 716.8 620.0 715.9C611.7 713.8 601.7 709.3 594.2 704.5C574.5 691.6 559.9 670.2 555.6 648.0C555.3 646.5 554.8 644.1 554.5 642.6C554.2 641.1 554.0 635.2 554.0 629.5C554.0 623.8 554.2 617.9 554.5 616.4C554.8 614.9 555.3 612.5 555.6 611.0C555.9 609.5 556.3 607.7 556.5 607.0C556.7 606.3 557.2 604.7 557.5 603.5C557.8 602.3 558.3 600.8 558.5 600.2C558.7 599.7 559.2 598.5 559.5 597.5C562.4 589.5 569.7 577.3 576.1 570.1C587.0 557.8 603.1 547.6 618.0 543.5C619.2 543.2 620.8 542.7 621.5 542.5C622.8 542.1 626.4 541.4 632.0 540.5C637.7 539.6 854.1 539.8 860.2 540.7C874.0 542.8 888.4 548.5 899.5 556.4C905.6 560.7 916.3 571.4 920.6 577.5C927.4 587.1 933.1 600.3 935.5 612.2C937.6 623.2 937.5 638.2 935.2 648.0C935.1 648.7 934.7 650.3 934.4 651.5C932.3 660.4 926.3 673.5 920.6 681.5C914.4 690.2 903.4 700.5 894.5 705.8C891.6 707.6 883.7 711.5 881.2 712.5C877.7 713.9 875.6 714.7 874.2 715.0C873.4 715.2 871.5 715.7 870.0 716.1C868.5 716.6 865.7 717.1 863.8 717.5C861.8 717.8 859.0 718.3 857.5 718.5C854.1 719.1 636.2 719.1 632.8 718.5ZM939.8 718.6C939.6 718.3 940.9 714.7 942.6 710.5C943.8 707.7 944.3 706.3 946.5 700.5C947.4 698.2 948.3 695.7 948.5 695.1C948.8 694.5 949.2 693.5 949.5 692.9C949.7 692.3 950.8 689.3 952.0 686.2C954.6 679.3 954.7 679.0 955.4 677.4C956.5 674.8 956.9 673.7 958.5 669.5C959.4 667.2 960.3 664.7 960.5 664.1C960.8 663.5 961.2 662.5 961.5 661.9C961.7 661.3 962.8 658.3 964.0 655.2C965.2 652.2 966.3 649.2 966.6 648.5C966.9 647.8 967.3 646.8 967.5 646.2C967.7 645.7 968.1 644.7 968.4 644.0C968.7 643.3 969.6 640.8 970.5 638.5C971.4 636.2 972.3 633.8 972.5 633.2C972.7 632.7 974.1 629.2 975.5 625.5C976.9 621.8 978.3 618.4 978.5 617.9C978.8 617.4 979.0 616.8 979.0 616.5C979.0 616.2 979.4 615.0 979.9 613.9C980.5 612.7 981.6 609.8 982.5 607.5C983.4 605.2 984.3 602.8 984.5 602.2C984.7 601.7 986.1 598.2 987.5 594.5C988.9 590.8 990.3 587.4 990.5 586.9C990.8 586.4 991.0 585.8 991.0 585.5C991.0 585.2 991.4 584.0 991.9 582.9C992.5 581.7 993.6 578.8 994.5 576.5C995.4 574.2 996.3 571.8 996.5 571.2C996.7 570.7 998.1 567.2 999.5 563.5C1000.9 559.8 1002.3 556.4 1002.5 555.9C1002.8 555.4 1003.0 554.8 1003.0 554.5C1003.0 554.2 1003.8 552.4 1004.7 550.4C1007.8 543.7 1013.3 540.0 1020.2 540.0C1022.3 540.0 1024.6 540.3 1025.4 540.6C1032.6 543.5 1034.0 545.1 1037.9 555.2C1039.7 559.6 1041.3 563.7 1041.5 564.2C1041.7 564.8 1042.6 567.2 1043.5 569.5C1044.4 571.8 1045.5 574.7 1046.1 575.9C1046.6 577.0 1047.0 578.2 1047.0 578.5C1047.0 578.8 1047.2 579.4 1047.5 579.9C1047.7 580.4 1048.9 583.2 1050.0 586.2C1051.2 589.3 1052.3 592.3 1052.5 592.9C1052.8 593.5 1053.2 594.5 1053.5 595.1C1053.7 595.7 1054.6 598.2 1055.5 600.5C1056.4 602.8 1057.3 605.3 1057.5 605.9C1057.8 606.5 1058.2 607.5 1058.4 608.1C1058.7 608.7 1059.1 609.8 1059.4 610.5C1059.7 611.2 1060.8 614.2 1062.0 617.2C1063.2 620.3 1064.3 623.3 1064.6 624.0C1065.3 625.6 1065.5 626.3 1067.5 631.5C1068.4 633.8 1069.3 636.3 1069.5 636.9C1069.8 637.5 1070.2 638.6 1070.5 639.2C1070.8 639.9 1071.2 641.0 1071.5 641.6C1071.7 642.2 1072.8 645.2 1074.0 648.2C1076.6 655.2 1076.8 655.5 1077.4 657.0C1077.7 657.7 1078.6 660.2 1079.5 662.5C1081.7 668.3 1082.2 669.7 1083.4 672.5C1083.7 673.2 1084.8 676.2 1086.0 679.2C1087.2 682.3 1088.3 685.3 1088.5 685.9C1088.8 686.5 1089.2 687.5 1089.5 688.1C1089.7 688.7 1090.6 691.2 1091.5 693.5C1093.5 698.7 1093.7 699.4 1094.4 701.0C1094.7 701.7 1096.1 705.3 1097.5 709.0C1098.9 712.7 1100.3 716.1 1100.5 716.6C1101.8 719.0 1101.8 719.0 1089.6 719.0L1078.1 719.0L1077.0 716.1C1076.4 714.5 1075.7 712.7 1075.5 712.1C1075.2 711.5 1074.8 710.4 1074.5 709.8C1074.2 709.1 1073.8 708.0 1073.5 707.4C1073.3 706.8 1071.9 703.2 1070.5 699.5C1069.1 695.8 1067.7 692.3 1067.5 691.8C1067.3 691.2 1066.1 688.3 1065.0 685.4L1062.9 680.0L1020.4 680.0L978.0 680.0L977.1 682.1C976.5 683.3 975.2 686.7 974.0 689.8C971.2 697.1 971.2 697.0 970.5 698.8C969.8 700.5 969.7 700.6 967.0 707.8C964.6 714.1 964.1 715.4 963.4 716.6C963.2 717.1 963.0 717.8 963.0 718.2C963.0 718.9 961.4 719.0 951.5 719.0C945.2 719.0 940.0 718.8 939.8 718.6ZM1124.0 629.5L1124.0 540.0L1216.0 540.0C1279.8 540.0 1308.7 540.2 1310.6 540.5C1335.5 545.6 1352.0 565.3 1352.0 590.0C1352.0 614.1 1336.2 633.7 1312.3 639.2C1309.5 639.9 1304.9 640.0 1285.7 640.0C1272.9 640.0 1262.5 640.2 1262.5 640.4C1262.5 641.0 1265.7 643.7 1277.5 653.4C1287.6 661.6 1305.8 676.5 1318.2 686.7C1345.0 708.7 1354.4 716.4 1355.6 717.3C1356.4 717.8 1357.0 718.4 1357.0 718.6C1357.0 718.8 1349.4 719.0 1340.1 719.0L1323.2 719.0L1308.5 706.9C1300.4 700.2 1287.5 689.6 1279.8 683.3C1272.0 677.0 1264.0 670.3 1261.8 668.5C1251.2 659.7 1229.6 642.1 1228.2 641.1L1226.7 640.0L1186.5 640.1L1146.2 640.2L1146.0 679.5L1145.8 718.8L1134.9 718.9L1124.0 719.0L1124.0 629.5ZM1380.2 718.4C1380.1 718.0 1380.1 677.8 1380.1 629.0L1380.2 540.2L1457.2 540.1C1512.7 540.0 1535.4 540.1 1538.5 540.5C1552.8 542.4 1564.8 546.9 1576.8 554.8C1594.4 566.5 1606.9 583.2 1613.0 603.2C1614.6 608.5 1614.9 609.5 1615.4 613.0C1616.7 620.8 1617.0 623.8 1617.0 629.5C1617.0 632.8 1616.8 637.2 1616.5 639.2C1615.6 645.1 1614.9 649.2 1614.5 650.8C1614.2 651.6 1613.6 653.8 1613.0 655.8C1604.7 683.7 1581.7 706.7 1553.8 715.0C1551.8 715.6 1549.6 716.2 1548.8 716.5C1547.3 716.9 1543.7 717.5 1537.5 718.5C1532.2 719.3 1380.5 719.2 1380.2 718.4ZM489.0 696.3C499.1 692.3 505.6 685.7 508.3 676.4C509.3 673.2 509.4 664.5 508.5 661.7C505.4 652.1 498.3 644.6 489.2 641.6C484.5 640.0 480.8 639.9 399.0 640.1L317.2 640.2L317.1 668.9L317.0 697.5L401.9 697.4C482.0 697.2 486.9 697.2 489.0 696.3ZM860.2 696.4C866.6 694.8 869.8 693.8 870.2 693.4C870.5 693.2 871.0 693.0 871.4 693.0C872.7 693.0 880.7 688.9 885.2 685.8C890.8 682.2 899.9 673.2 903.4 667.9C908.2 660.7 911.9 652.4 913.4 645.2C913.7 643.9 914.2 641.7 914.5 640.4C915.2 637.4 915.2 621.6 914.5 618.6C914.2 617.3 913.7 615.1 913.4 613.8C908.4 590.1 887.7 569.3 863.5 563.6C862.3 563.3 860.0 562.8 858.5 562.4C854.4 561.4 637.3 561.4 632.5 562.4C611.0 566.7 594.7 578.1 584.5 595.8C583.1 598.1 582.0 600.2 582.0 600.3C582.0 600.4 581.6 601.5 581.0 602.6C579.6 605.8 577.6 612.0 576.7 616.4C575.6 621.4 575.4 637.3 576.4 641.8C577.2 645.0 579.9 654.3 580.5 655.5C580.8 655.9 581.9 658.2 583.0 660.5C592.0 678.8 610.3 692.4 631.8 696.4C636.6 697.4 634.8 697.3 748.5 697.3C844.3 697.2 857.6 697.1 860.2 696.4ZM1540.2 696.3C1541.9 695.9 1544.0 695.3 1545.0 695.1C1566.9 689.3 1584.7 672.2 1591.9 650.2C1592.9 647.4 1593.3 645.7 1594.5 639.6C1595.2 636.1 1595.2 623.1 1594.5 619.3C1592.5 608.4 1589.5 600.9 1583.5 591.8C1579.9 586.2 1572.7 578.6 1567.2 574.6C1561.2 570.2 1550.0 565.0 1543.2 563.6C1541.9 563.3 1539.7 562.8 1538.5 562.4C1536.8 562.0 1519.7 561.8 1469.1 561.6L1402.0 561.4L1402.0 629.5L1402.0 697.5L1469.6 697.3C1529.6 697.2 1537.6 697.1 1540.2 696.3ZM1054.0 657.2C1054.0 656.8 1053.8 656.1 1053.5 655.6C1053.3 655.1 1052.4 652.8 1051.5 650.5C1049.6 645.4 1049.3 644.7 1048.6 642.9C1047.5 640.3 1047.1 639.2 1045.0 633.8C1043.8 630.7 1042.7 627.7 1042.5 627.1C1042.2 626.5 1041.8 625.5 1041.5 624.9C1041.3 624.3 1040.4 621.8 1039.5 619.5C1038.6 617.2 1037.7 614.7 1037.5 614.1C1037.2 613.5 1036.8 612.4 1036.5 611.8C1036.2 611.1 1035.8 610.0 1035.5 609.4C1035.3 608.8 1034.2 605.8 1033.0 602.8C1031.8 599.7 1030.7 596.8 1030.5 596.2C1030.3 595.7 1029.2 592.8 1028.0 589.8C1026.8 586.7 1025.7 583.7 1025.4 583.0C1024.7 581.3 1024.4 580.5 1022.4 575.4C1021.5 573.0 1020.6 571.0 1020.4 571.0C1019.9 571.0 1020.1 570.7 1016.5 580.0C1013.2 588.7 1013.2 588.5 1012.6 590.0C1012.3 590.7 1011.2 593.7 1010.0 596.8C1008.8 599.8 1007.7 602.7 1007.5 603.2C1007.3 603.8 1005.9 607.3 1004.5 611.0C1003.1 614.7 1001.7 618.3 1001.4 619.0C1000.8 620.5 1000.7 620.8 998.0 627.8C996.8 630.8 995.7 633.7 995.5 634.2C995.3 634.8 993.9 638.3 992.5 642.0C989.1 650.8 989.2 650.6 988.6 652.0C987.8 654.0 986.5 657.5 986.5 657.8C986.5 657.9 1001.7 658.0 1020.2 658.0C1050.1 658.0 1054.0 657.9 1054.0 657.2ZM481.0 617.6C492.6 613.1 498.5 606.6 501.3 595.5C503.3 587.3 500.6 578.0 494.1 570.9C490.6 567.2 486.8 564.7 481.9 562.9L478.8 561.8L397.9 561.6L317.0 561.5L317.0 590.0L317.0 618.5L398.1 618.4C464.7 618.3 479.6 618.1 481.0 617.6ZM1309.8 617.6C1310.6 617.2 1311.8 616.6 1312.5 616.4C1320.2 613.2 1326.4 606.5 1328.9 598.7C1330.4 593.9 1330.4 586.0 1329.0 581.6C1326.0 572.5 1319.9 566.3 1310.5 562.9L1307.2 561.8L1226.6 561.6L1146.0 561.5L1146.0 590.0L1146.0 618.5L1227.1 618.4C1294.7 618.3 1308.5 618.1 1309.8 617.6ZM388.8 468.2C388.6 468.0 388.5 432.5 388.5 389.4L388.5 311.0L342.0 311.0L295.5 311.0L295.6 300.1L295.8 289.2L399.2 289.2L502.8 289.2L502.9 300.1L503.0 311.0L456.6 311.1L410.2 311.2L410.1 389.9L410.0 468.5L399.6 468.5C393.9 468.5 389.0 468.4 388.8 468.2ZM526.1 378.9L526.2 289.2L536.4 289.1C543.5 289.0 546.8 289.2 547.3 289.6C547.9 290.0 548.0 296.6 548.0 329.1L548.0 368.0L625.2 368.0L702.5 368.0L702.6 328.6L702.8 289.2L713.2 289.2L723.8 289.2L723.9 378.9L724.0 468.5L713.4 468.4L702.8 468.2L702.6 429.1L702.5 390.0L625.2 390.0L548.0 390.0L547.9 429.1L547.8 468.2L536.9 468.4L526.0 468.5L526.1 378.9ZM747.1 378.9L747.2 289.2L883.8 289.2L1020.2 289.2L1020.4 300.1L1020.5 311.0L894.5 311.0L768.5 311.0L768.5 339.5L768.5 368.0L894.5 368.0L1020.5 368.0L1020.4 378.9L1020.2 389.8L894.4 389.9L768.5 390.0L768.6 418.4L768.8 446.8L894.6 446.9L1020.5 447.0L1020.4 457.6L1020.2 468.2L883.6 468.4L747.0 468.5L747.1 378.9ZM1786.2 341.0C1769.7 338.7 1755.3 327.0 1750.1 311.7C1748.0 305.5 1747.8 303.8 1747.8 296.2C1747.7 288.7 1748.0 287.0 1750.1 280.8C1758.0 257.7 1784.8 245.3 1808.2 253.9C1825.5 260.2 1838.1 278.1 1838.0 296.3C1838.0 301.0 1836.0 310.3 1834.5 313.1C1834.2 313.6 1834.0 314.2 1834.0 314.5C1834.0 314.7 1832.9 316.9 1831.5 319.3C1825.2 329.9 1814.7 337.6 1802.5 340.4C1799.3 341.2 1789.9 341.5 1786.2 341.0Z"/></svg></div>
+ <div><p style="margin-bottom:.9em">everything we wrote on a wall in <span data-year></span>, in one go.</p><button class="go" data-next>start</button></div>
+</div></section>
+
+<style>
+#idea figure{flex:1;min-height:0;margin:0 calc(var(--u)*-3);overflow:hidden;border-radius:calc(var(--u)*5)}
+#idea img{width:100%;height:100%;object-position:52% 30%;transform:scale(1.08)}#idea.on img{transform:none;transition:transform 5s ease-out}
+</style>
+<section class="card black" id="idea"><div class="in">
+ <h2>the board started as an idea.</h2>
+ <figure><img src="p/idea.webp" alt="The first board on a fence: Hey Look! It's a bouncing Blackboard"></figure>
+</div></section>
+
+<style>
+#wild .six{flex:1;min-height:0;display:grid;grid-template:repeat(3,minmax(0,1fr))/1fr 1fr;gap:3px;margin:0 calc(var(--u)*-3)}
+#wild img{width:100%;height:100%;min-height:0;border-radius:calc(var(--u)*4)}
+</style>
+<section class="card white" id="wild"><div class="in">
+ <h2>then it showed up everywhere.</h2>
+ <div class="six"><img src="p/19.webp" alt="Board: A BGS once said: objects in the mirror are closer than they appear" style="object-position:50% 74%"><img src="p/wild-28.webp" alt="Board: How on earth is every author a #1 New York Times bestseller" style="object-position:50% 50%"><img src="p/wild-29.webp" alt="Board: Education is the key... But to which padlock?" style="object-position:50% 50%"><img src="p/wild-31.webp" alt="Board: Repel the decree with the decreed" style="object-position:50% 50%"><img src="p/wild-1.webp" alt="Board: Think outside the board" style="object-position:50% 50%"><img src="p/wild-24.webp" alt="Board: someone crouching by the road to look at the board" style="object-position:50% 50%"></div>
+</div></section>
+
+<style>
+#count b{display:block;font-weight:500;font-size:calc(var(--u)*54);line-height:.76;letter-spacing:-.06em;margin-left:-.04em}
+#count .wall{flex:1;min-height:0;display:grid;grid-template-columns:repeat(6,1fr);grid-template-rows:repeat(5,minmax(0,1fr));gap:3px;margin:0 calc(var(--u)*-3)}
+#count .wall img{min-height:0;width:100%;height:100%;border-radius:calc(var(--u)*2.2)}
+</style>
+<section class="card red" id="count"><div class="in">
+ <b data-to="80" data-post="+">80+</b>
+ <h2>chalk write-ups, all on the board.</h2>
+ <div class="wall"></div>
+ <p class="small" style="opacity:1">these are the ones we have photos of. the rest got wiped.</p>
+</div></section>
+
+<style>
+#snap .shots{flex:1;min-height:0;display:grid;grid-template:minmax(0,1fr) repeat(2,calc(var(--u)*39.5))/1fr 1fr;gap:3px;margin:0 calc(var(--u)*-3)}
+#snap figure{position:relative;margin:0;min-height:0;overflow:hidden;border-radius:calc(var(--u)*4)}
+#snap figure:first-child{grid-column:1/-1}
+#snap img{width:100%;height:100%}
+#snap figure::after{content:"";position:absolute;inset:0;background:#fff;opacity:0}
+#snap.on figure{animation:land .45s both cubic-bezier(.2,.8,.2,1);animation-delay:calc(.5s + var(--n)*.75s)}
+#snap.on figure::after{animation:flash .7s both ease-out;animation-delay:calc(.5s + var(--n)*.75s)}
+@keyframes land{from{opacity:0;transform:scale(1.12)}}
+@keyframes flash{0%{opacity:0}12%{opacity:1}100%{opacity:0}}
+</style>
+<section class="card black" id="snap"><div class="in">
+ <h2>the ones that made people stop.</h2>
+ <div class="shots"><figure style="--n:0"><img src="p/25.webp" alt="Board: Gen Z's (n.): a sad generation with happy pictures" style="object-position:50% 62%"></figure><figure style="--n:1"><img src="p/snap-hell.webp" alt="Board: Hell is empty and all the devils are here" style="object-position:50% 50%"></figure><figure style="--n:2"><img src="p/snap-timeline.webp" alt="Board: Although the world offers us a timeline of when certain milestones need to be accomplished, we do not have to agree to its terms" style="object-position:50% 50%"></figure><figure style="--n:3"><img src="p/7.webp" alt="Board: August 28th. Tired. But sad birds still fly" style="object-position:50% 50%"></figure><figure style="--n:4"><img src="p/21.webp" alt="Board: Happy In-dependence Day. It's not Obedience or re-newed hope that'd make Nigeria great. Guess who???" style="object-position:50% 50%"></figure></div>
+</div></section>
+
+<style>
+#wipe .two{position:relative;width:106%;aspect-ratio:4/3;margin:auto -3%;border-radius:calc(var(--u)*4);overflow:hidden;background:#1b1b1b}
+#wipe .two>*{position:absolute;inset:0;width:100%;height:100%}
+#wipe canvas{touch-action:none;cursor:grab}
+#wipe button{align-self:flex-start;background:none;border:1px solid #fff;border-radius:99px;min-height:46px;padding:.4em 1.3em;cursor:pointer}
+</style>
+<section class="card black" id="wipe"><div class="in">
+ <h2>a blackboard never really forgets.</h2>
+ <p id="wipeSay">rub the board with your finger.</p>
+ <div class="two"><img src="p/wipe-under.webp" alt="Board: NFA. Btw, you can't invest your way into wealth. It's all capitalism and FOMO"><canvas role="img" aria-label="Board: Did I see desire in your eyes, or only my own hunger staring back. Rub to wipe it"></canvas></div>
+ <button id="wipeAll" type="button">wipe it for me</button>
+</div></section>
+
+<style>
+#ask b{display:block;font-weight:500;font-size:calc(var(--u)*11);letter-spacing:-.04em;line-height:1;color:var(--red);font-variant-numeric:tabular-nums;white-space:nowrap}
+#ask img{aspect-ratio:4/3;margin-block:auto!important;width:calc(100% + var(--u)*6);margin:0 calc(var(--u)*-3);border-radius:calc(var(--u)*5)}
+</style>
+<section class="card white" id="ask"><div class="in">
+ <h2>biggest ask of the year.</h2>
+ <b data-to="99000000000" data-pre="$">$99,000,000,000</b>
+ <img src="p/17.webp" alt="Board: A letter to the Most High. Dear God, $99,000,000,000. Yours faithfully, Geeked 2 Jannah">
+ <p>from a letter to the Most High. signed, Geeked 2 Jannah.</p>
+</div></section>
+
+<style>
+#monday ul{flex:1;min-height:0;display:flex;flex-direction:column;gap:3px;margin:0 calc(var(--u)*-3)}
+#monday li{flex:1;min-height:0;display:flex;gap:3px}
+#monday li:nth-child(2){flex-direction:row-reverse}
+#monday img{width:44%;height:100%;border-radius:calc(var(--u)*4)}
+#monday p{flex:1;display:flex;align-items:center;padding:0 calc(var(--u)*5);background:#000;border-radius:calc(var(--u)*4);font-size:calc(var(--u)*6.2)}
+#monday li:nth-child(2) p{background:var(--red)}
+</style>
+<section class="card plum" id="monday"><div class="in">
+ <h2>villain of the year: monday.</h2>
+ <ul>
+  <li><img src="p/3.webp" style="object-position:50% 58%" alt=""><p class="hand">Y'all better enjoy your weekend. Monday would be here in 30mins</p></li>
+  <li><img src="p/6.webp" style="object-position:50% 76%" alt=""><p class="hand">Statement of result or Statement of account. Choose wisely!</p></li>
+  <li><img src="p/9.webp" style="object-position:40% 38%" alt=""><p class="hand">To-Do for the week: 1. Stab 8 a.m. classes</p></li>
+ </ul>
+</div></section>
+
+<style>
+#laws ol{flex:1;display:flex;flex-direction:column;justify-content:space-evenly}
+#laws li{display:grid;grid-template-columns:calc(var(--u)*30) 1fr;gap:calc(var(--u)*5);align-items:center}
+#laws img,#laws .q{width:100%;aspect-ratio:1;border-radius:calc(var(--u)*4)}
+#laws .q{display:grid;place-items:center;background:#000;font-size:calc(var(--u)*20)}
+#laws .hand{font-size:calc(var(--u)*9)}
+</style>
+<section class="card red" id="laws"><div class="in">
+ <h2>we rewrote physics.</h2>
+ <ol>
+  <li><img src="p/26.webp" style="object-position:55% 20%" alt=""><div>first law of motion<p class="hand">Guide</p></div></li>
+  <li><img src="p/27.webp" style="object-position:15% 80%" alt=""><div>2nd law of motion<p class="hand">Guide till you guide</p></div></li>
+  <li><div class="q hand">?</div><div>third law of motion<p class="hand">we have no photo. do you?</p></div></li>
+ </ol>
+</div></section>
+
+<style>
+#deep .pile{flex:1;min-height:0;position:relative;margin:0 calc(var(--u)*-3)}
+#deep .pile img{position:absolute;left:0;top:0;height:29.5%;width:auto;aspect-ratio:1.45;border-radius:calc(var(--u)*3);box-shadow:0 0 0 calc(var(--u)*.7) #000}
+#deep .pile img:nth-child(even){left:auto;right:0}
+#deep .pile img:nth-child(2){top:23.5%}#deep .pile img:nth-child(3){top:47%}#deep .pile img:nth-child(4){top:70.5%}
+#wipeSay{min-height:2.7em}
+</style>
+<section class="card black" id="deep"><div class="in">
+ <h2>then it got deep.</h2>
+ <div class="pile"><img src="p/deep-morals.webp" alt="Board: What is morality? Everyone has a playbook of their desires and call it Morals"><img src="p/deep-key.webp" alt="Board: Education is the key. But to which padlock?"><img src="p/deep-optimism.webp" alt="Board: Rational optimism is the only way out. Escape the cult of mediocrity"><img src="p/deep-desire.webp" alt="Board: Did I see desire in your eyes, or only my own hunger staring back"></div>
+</div></section>
+
+<style>
+#people .shots{flex:1;min-height:0;display:grid;grid-template:1.5fr 1fr/1.1fr 1fr;gap:3px;margin:0 calc(var(--u)*-3)}
+#people .shots>*{width:100%;height:100%;min-height:0;border-radius:calc(var(--u)*4)}
+#people p{background:var(--red);color:#fff;padding:calc(var(--u)*4.5);font-weight:500;font-size:calc(var(--u)*5);line-height:1.15;display:flex;align-items:center}
+#people p.k{background:#000}
+</style>
+<section class="card white" id="people"><div class="in">
+ <h2>and people stopped.</h2>
+ <div class="shots">
+  <img src="p/22.webp" alt="A student stands beside the board">
+  <p>“Whoever set up this black board, you have my heart!”</p>
+  <p class="k">“And stealing The Board was on someone To-Do List!”</p>
+  <img src="p/23.webp" style="object-position:20% 60%" alt="A student points at the board">
+ </div>
+ <span class="small">said on whatsapp status</span>
+</div></section>
+
+<style>
+#stats ul{flex:1;min-height:0;display:flex;flex-direction:column;gap:3px;margin:0 calc(var(--u)*-3)}
+#stats li{flex:1;min-height:0;display:flex;gap:3px}#stats li:nth-child(2){flex-direction:row-reverse}
+#stats li>*{border-radius:calc(var(--u)*4);min-height:0}
+#stats img{width:calc(50% - 1.5px);height:100%}
+#stats li div{flex:1;display:flex;flex-direction:column;justify-content:center;padding:0 calc(var(--u)*5);background:#000;color:#fff;font-size:calc(var(--u)*5.2);line-height:1.1}
+#stats li:nth-child(2) div{background:#fff;color:#000}
+#stats b{font-weight:500;font-size:calc(var(--u)*21);line-height:.95;letter-spacing:-.05em}
+</style>
+<section class="card red" id="stats"><div class="in">
+ <h2>people had things to say.</h2>
+ <ul>
+  <li><div><b data-to="30" data-post="+">30+</b>physical reactions</div><img src="p/22.webp" style="object-position:62% 45%" alt="A student beside the board"></li>
+  <li><div><b data-to="50" data-post="+">50+</b>status posts</div><img src="p/wild-29.webp" alt="Board: Education is the key... But to which padlock?"></li>
+  <li><div><b data-to="50" data-post="+">50+</b>status reshares</div><img src="p/9.webp" style="object-position:42% 38%" alt="Board: To-Do for the week"></li>
+ </ul>
+</div></section>
+
+<style>
+#theft .in{justify-content:space-between}
+#theft b{display:block;font-weight:500;font-size:calc(var(--u)*46);line-height:.78;letter-spacing:-.05em;color:var(--red);margin-left:-.04em}
+#theft .four{display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--u)*3);margin:0 calc(var(--u)*-2)}
+#theft .four div{position:relative;aspect-ratio:1444/916;border:2px dashed #666;border-radius:calc(var(--u)*1.2)}
+#theft .four img{position:absolute;inset:-2px;width:calc(100% + 4px);height:calc(100% + 4px);object-fit:fill;filter:brightness(1.7)}
+#theft.on .taken img{animation:taken 1.1s both ease-in;animation-delay:var(--d)}
+@keyframes taken{to{opacity:0;transform:translate(var(--x),-12%) rotate(var(--r))}}
+#theft .after{font-size:calc(var(--u)*7);line-height:1.15}
+</style>
+<section class="card black" id="theft"><div class="in">
+ <h2>some loved it a bit too much.</h2>
+ <div><b data-to="4" data-post="+">4+</b><p class="after" style="margin-top:.7em">attempts to steal the board.</p></div>
+ <div class="four" role="img" aria-label="Four blackboards, two of them taken"><div><img src="p/board.webp" alt=""></div><div class="taken" style="--d:1.6s;--x:45%;--r:9deg"><img src="p/board.webp" alt=""></div><div class="taken" style="--d:2.5s;--x:-45%;--r:-9deg"><img src="p/board.webp" alt=""></div><div><img src="p/board.webp" alt=""></div></div>
+ <p class="after">2 were successful.</p>
+</div></section>
+
+<style>
+#pick .grid{flex:1;min-height:0;display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:calc(var(--u)*41);gap:3px;margin:0 calc(var(--u)*-3);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;-webkit-mask:linear-gradient(#000 88%,transparent);mask:linear-gradient(#000 88%,transparent);padding-bottom:calc(var(--u)*12)}
+#pick .grid::-webkit-scrollbar{display:none}
+#pick .grid button{position:relative;padding:0;border:0;min-height:0;background:#1b1b1b;border-radius:calc(var(--u)*4);overflow:hidden;cursor:pointer}
+#pick .grid img{position:absolute;inset:0;width:100%;height:100%;transition:opacity .3s}
+#pick .has button[aria-pressed=false] img{opacity:.35}
+#pick .grid button[aria-pressed=true]{box-shadow:inset 0 0 0 4px var(--red)}
+#pick .grid button[aria-pressed=true] img{inset:4px;width:calc(100% - 8px);height:calc(100% - 8px);border-radius:calc(var(--u)*3)}
+</style>
+<section class="card black" id="pick"><div class="in">
+ <h2>pick your board of the year.</h2>
+ <div class="grid"></div>
+ <p id="picked" class="hand" style="font-size:calc(var(--u)*6);min-height:2.3em">scroll, then tap your favourite.</p>
+</div></section>
+
+<style>
+#recap .in{justify-content:center}
+#recap .poster{background:#000;border-radius:calc(var(--u)*6);overflow:hidden}
+#recap img{width:100%;height:calc(var(--u)*58)}
+#recap dl{margin:0;padding:calc(var(--u)*5) calc(var(--u)*6) calc(var(--u)*6);display:grid;grid-template-columns:auto 1fr;gap:calc(var(--u)*2.6) calc(var(--u)*5);align-items:baseline}
+#recap dt{font-size:max(13px,calc(var(--u)*3.7));opacity:.75}#recap dd{margin:0;text-align:right;font-weight:500;font-size:calc(var(--u)*5.4);line-height:1.1}
+#recap h2{font-size:calc(var(--u)*12)}
+</style>
+<section class="card red" id="recap"><div class="in">
+ <h2>the board, <span data-year></span>.</h2>
+ <div class="poster"><img id="mine" src="p/1.webp" alt=""><dl>
+  <dt>chalk write-ups</dt><dd>80+</dd>
+  <dt>biggest ask</dt><dd>$99 billion</dd>
+  <dt>villain</dt><dd>monday</dd>
+  <dt>times stolen</dt><dd>2</dd>
+  <dt>board of the year</dt><dd id="mineName">think outside the board</dd></dl></div>
+ <p>screenshot this and post it.</p>
+</div></section>
+
+<style>
+#write{overflow:hidden;background:rgb(45,28,43)}
+#write .slate{position:absolute;left:50%;top:0;translate:-50%;width:max(100%,54vh);max-width:calc(100vh*.82);-webkit-mask:linear-gradient(#000 78%,transparent);mask:linear-gradient(#000 78%,transparent)}
+@media(min-aspect-ratio:7/10){#write .slate{-webkit-mask:linear-gradient(#000 78%,transparent),linear-gradient(90deg,transparent,#000 22% 78%,transparent);-webkit-mask-composite:source-in;mask:linear-gradient(#000 78%,transparent),linear-gradient(90deg,transparent,#000 22% 78%,transparent);mask-composite:intersect}}
+#write .in{z-index:1;justify-content:flex-end;gap:calc(var(--u)*5)}
+#write h2 span{display:block}
+#write form{display:flex;flex-direction:column;gap:calc(var(--u)*4)}
+#write textarea{width:100%;height:calc(var(--u)*30);min-height:84px;resize:none;padding:.1em 0;border:0;border-bottom:2px solid #a99;border-radius:0;background:none;color:#fff;font-family:inherit;font-size:max(20px,calc(var(--u)*8));line-height:1.2;outline:0;user-select:text;-webkit-user-select:text}
+#write textarea:focus{border-color:#fff}#write textarea::placeholder{color:#b3a8b1}
+#write .row{display:flex;align-items:center;gap:1em}
+#write .row button{flex:none;border:0;border-radius:99px;background:var(--red);color:#fff;font-family:inherit;min-height:46px;padding:.25em 1.3em;font-size:max(17px,calc(var(--u)*5.6));cursor:pointer}
+#write .row button:disabled{opacity:.5}
+#wrote{margin:0;font-size:max(14px,calc(var(--u)*4));line-height:1.3}
+</style>
+<section class="card" id="write"><img class="slate" src="p/slate.webp" alt="A blackboard against a wall. In chalk: a blank slate, what would you write?"><div class="in">
+ <h2>before you go, what would you write?</h2>
+ <form class="hand" novalidate><textarea id="answer" maxlength="280" aria-label="What would you write on the board?" placeholder="write it here"></textarea><div class="row"><button>put it on the board</button><p id="wrote" role="status">no name attached.</p></div></form>
+</div></section>
+
+<style>
+#bye{overflow:hidden;background:linear-gradient(rgb(205,202,200) 0%,rgb(209,206,203) 10%,rgb(203,200,198) 20%,rgb(223,219,216) 30%,rgb(239,234,229) 40%,rgb(240,235,231) 47%,rgb(209,200,195) 70%,rgb(177,168,163) 77%,rgb(142,133,131) 83%,rgb(78,70,69) 88%,rgb(20,20,27) 94%,rgb(16,16,22) 100%);transition-duration:.9s}
+#bye .near{position:absolute;top:0;height:100%}
+#bye .near{left:50%;width:max(100vw,100vh*.5625);margin-left:calc(max(100vw,100vh*.5625)/-2);object-position:50% 50%}
+@media(min-aspect-ratio:7/10){#bye .near{width:calc(100vh*.5625);margin-left:calc(100vh*-.28125);-webkit-mask:linear-gradient(90deg,transparent,#000 26% 74%,transparent);mask:linear-gradient(90deg,transparent,#000 26% 74%,transparent)}}
+#bye .near{scale:1.1;translate:-2% 2%}#bye.on .near{scale:1;translate:0;transition:scale 7s ease-out,translate 7s ease-out}
+#bye::after{content:"";position:absolute;inset:auto 0 0;height:26%;background:linear-gradient(transparent,rgba(10,9,16,.8))}
+#bye .in{z-index:1;justify-content:space-between}
+#bye h2{font-size:calc(var(--u)*13)}
+#bye .stay{color:#fff;font-weight:500;font-size:calc(var(--u)*13);line-height:1.02;letter-spacing:-.015em}
+</style>
+<section class="card white" id="bye"><img class="near" src="p/plane.webp" alt="A plane climbing into the clouds"><div class="in">
+ <h2>the board will be back.</h2>
+ <p class="stay">stay on board!</p>
+</div></section>
+
+<style>
+#list .in{justify-content:space-evenly}
+#list form{position:absolute;inset:11% 10%;display:flex;flex-direction:column;justify-content:space-evenly}
+#list label{font-size:calc(var(--u)*5.4)}
+#list input{width:100%;min-height:48px;padding:0;border:0;border-bottom:2px solid #aaa;border-radius:0;background:none;font-size:max(18px,calc(var(--u)*7.4));outline:0;user-select:text;-webkit-user-select:text}
+#list input:focus{border-color:#fff}#list input::placeholder{color:#999}
+#list .board{width:106%;margin-left:-3%}
+#list form button{align-self:flex-start;border:0;border-radius:99px;background:var(--red);min-height:46px;padding:.25em 1.3em;font-size:max(17px,calc(var(--u)*5.6));cursor:pointer}
+#list form button:disabled{opacity:.5}
+#said{min-height:2.8em}
+</style>
+<section class="card black" id="list"><div class="in">
+ <div><h2>stay on the list.</h2><p style="margin-top:.8em">leave your email and we'll tell you the day the board is back.</p></div>
+ <div class="board"><form class="hand" novalidate><label for="email">write your email on the board</label><input id="email" type="email" inputmode="email" autocomplete="email" maxlength="200" placeholder="you@email.com"><button>put me on the list</button></form></div>
+ <div><p id="said" role="status">only for news about The Board.</p><button class="go" id="again" type="button" style="background:none;border:1px solid #fff;margin-top:.8em">watch again</button> <a class="go" id="site" href="../index.html" style="display:inline-flex;align-items:center;text-decoration:none;color:#fff;background:none;border:1px solid #fff;margin-top:.8em">visit the site</a></div>
+</div></section>
+</main>
+
+
+<script>
+{
+/* ---------- Change these ---------- */
+const YEAR = "2026";
+
+
+
+const $ = id => document.getElementById(id), all = (q, el=document) => [...el.querySelectorAll(q)];
+all("[data-year]").forEach(e => e.textContent = YEAR);
+
+const still = matchMedia("(prefers-reduced-motion:reduce)").matches;
+
+/* ---------- Moving through the cards ---------- */
+const cards = all(".card"); let now = 0, pick = null;
+$("bars").innerHTML = cards.map(() => "<i></i>").join("");
+/* ---------- Opening ---------- */
+// Slow fades only. First card: the two lines. After boxing day: the welcome, the blackboard, the logo on it, then the cover. Times are in milliseconds. A tap skips it.
+let timers = [];
+const stopIntro = () => { timers.forEach(clearTimeout); timers = []; };
+const at = (t, f) => timers.push(setTimeout(f, t)), fade = (el, on) => () => el.classList.toggle("now", on);
+const intro = () => {
+  const [one, two] = all("#intro .soft"); one.classList.remove("now"); two.classList.remove("now");
+  at(300, fade(one, true)); at(2700, fade(one, false));
+  at(3700, fade(two, true)); at(6000, fade(two, false));
+  at(7000, () => go(now+1));
+};
+const hello = () => {
+  const parts = all("#hello .soft"), [welcome, board, logo] = parts; parts.forEach(el => el.classList.remove("now"));
+  at(700, fade(welcome, true)); at(2300, fade(board, true)); at(3900, fade(logo, true));
+  parts.forEach(el => at(6800, fade(el, false)));
+  at(8000, () => go(now+1));
+};
+const go = n => {
+  const was = now, first = !cards.some(c => c.classList.contains("on"));
+  now = Math.max(0, Math.min(cards.length-1, n));
+  cards.forEach((c, i) => { c.classList.toggle("on", i === now); c.inert = i !== now; });
+  all("#bars i").forEach((b, i) => b.classList.toggle("past", i <= now));
+  if (!first && was === now && now) return;
+  stopIntro(); if (cards[now].id === "intro") intro(); if (cards[now].id === "hello") hello();
+  if (cards[now].id !== "boxing") $("boxing").classList.remove("open");
+  $("bars").classList.toggle("ink", cards[now].classList.contains("white"));
+  all("[data-to]", cards[now]).forEach(count);
+  if (cards[now].id === "wipe") chalk();
+};
+const count = el => {
+  const to = +el.dataset.to, pre = el.dataset.pre || "", post = el.dataset.post || "", put = v => el.textContent = pre + Math.round(v).toLocaleString("en-US") + post;
+  if (still) return put(to);
+  const t0 = performance.now(), step = t => { const k = Math.min(1, (t-t0)/1400); put(to*(1-(1-k)**4)); if (k < 1) requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+};
+let down = null, swiped = false;
+$("story").addEventListener("pointerdown", e => { swiped = false; down = e.target.closest("canvas,input,textarea") ? null : [e.clientX, e.clientY]; });
+$("story").addEventListener("touchend", e => {
+  if (!down) return; const t = e.changedTouches[0], dx = t.clientX-down[0], dy = t.clientY-down[1];
+  if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)) { swiped = true; go(now + (dx < 0 ? 1 : -1)); }
+}, {passive:true});
+$("story").addEventListener("click", e => {
+  if (e.target.closest("[data-next]")) return go(now+1);
+  if (swiped) return;
+  // on the boxing day card the first tap opens the box, the next one moves on
+  if (e.target.closest("#boxing") && e.clientX >= innerWidth*(e.target.closest("#box") ? 0 : .3)) { if ($("boxing").classList.contains("open")) go(now+1); else { $("boxing").classList.add("open"); timers.push(setTimeout(() => go(now+1), 6200)); } return; }   // moves on by itself once the gloves are out
+  if (e.target.closest("button,canvas,form,a")) return;
+  if (e.clientX < innerWidth*.3) go(now-1); else if (now < cards.length-1) go(now+1);
+});
+addEventListener("keydown", e => { if (e.target.matches("input,textarea")) return; if (e.key === "ArrowRight") go(now+1); if (e.key === "ArrowLeft") go(now-1); });
+
+/* ---------- Pictures ---------- */
+document.querySelector("#count .wall").innerHTML = [1,3,4,5,6,7,9,10,12,13,14,15,16,17,18,19,21,25,23,26,27,30,28,31,22,2,11,20,29,24].map(n => `<img src="p/${n}.webp" alt="">`).join("");
+const PICKS = [[1, "think outside the board", "50% 62%"], [29, "education is the key. but to which padlock?", "55% 52%"], [30, "hey look! it's a bouncing blackboard", "52% 40%"], [7, "tired. but sad birds still fly", "50% 50%"], [5, "what is morality?", "50% 65%"], [9, "to-do for the week", "45% 38%"], [12, "how to come up with terrible ideas", "48% 47%"], [16, "rational optimism", "50% 50%"], [17, "a letter to the Most High", "50% 50%"], [25, "a sad generation with happy pictures", "50% 60%"], [28, "how on earth is every author a #1 bestseller?", "45% 35%"], [31, "repel the decree with the decreed", "48% 50%"], [23, "hell is empty and all the devils are here", "85% 70%"], [6, "monday money", "50% 77%"], [13, "NFA", "50% 50%"], [26, "first law of motion: guide", "55% 18%"], [27, "2nd law of motion: guide till you guide", "10% 82%"], [14, "we do not have to agree to its terms", "45% 42%"], [15, "did I see desire in your eyes", "30% 50%"], [21, "happy in-dependence day", "50% 50%"], [19, "objects in the mirror are closer than they appear", "50% 72%"], [3, "monday would be here in 30mins", "50% 58%"], [10, "btw, about Jawwar", "50% 53%"], [18, "Notion x The Board", "50% 50%"]];
+const grid = document.querySelector("#pick .grid");
+const choose = i => {
+  pick = i; const [n, name, pos] = PICKS[i];
+  grid.classList.add("has"); all("button", grid).forEach((b, k) => b.setAttribute("aria-pressed", k === i));
+  $("picked").textContent = "“" + name + "”"; $("mine").src = `p/${n}.webp`; $("mine").style.objectPosition = pos; $("mineName").textContent = name;
+};
+PICKS.forEach(([n, name, pos], i) => {
+  const b = document.createElement("button"); b.type = "button"; b.setAttribute("aria-label", name); b.setAttribute("aria-pressed", false);
+  b.innerHTML = `<img src="p/${n}.webp" alt="" draggable="false" style="object-position:${pos}">`; b.onclick = () => choose(i); grid.append(b);
+});
+$("mine").style.objectPosition = PICKS[0][2];
+
+/* ---------- The board you can wipe ---------- */
+const cv = document.querySelector("#wipe canvas"), cx = cv.getContext("2d"); let last = null, ready = false, rubbed = new Set();
+const RUB = "rub the board with your finger.", topPhoto = new Image(); topPhoto.src = "p/wipe-top.webp";
+const seen = () => { if (rubbed.size >= 38) $("wipeSay").textContent = "NFA was there first. you can still see it behind the next one."; };
+const chalk = async () => {
+  ready = false; try { await topPhoto.decode(); } catch { return; }
+  const W = cv.clientWidth, H = cv.clientHeight, d = Math.min(3, devicePixelRatio||1);
+  if (!W) return; cv.width = W*d; cv.height = H*d; cx.setTransform(d,0,0,d,0,0);
+  cx.globalCompositeOperation = "source-over"; cx.drawImage(topPhoto, 0, 0, W, H);
+  cx.globalCompositeOperation = "destination-out"; cx.lineCap = "round"; rubbed.clear(); ready = true; $("wipeSay").textContent = RUB;
+};
+const rub = (x, y) => {
+  if (!ready) return; const W = cv.clientWidth, H = cv.clientHeight;
+  cx.lineWidth = H*.22; cx.strokeStyle = "rgba(0,0,0,.75)"; cx.beginPath(); cx.moveTo(...(last || [x, y])); cx.lineTo(x+.1, y); cx.stroke(); last = [x, y];
+  rubbed.add(Math.floor(x/W*12) + ":" + Math.floor(y/H*6)); seen();
+};
+cv.addEventListener("pointerdown", e => { cv.setPointerCapture(e.pointerId); last = null; rub(e.offsetX, e.offsetY); });
+cv.addEventListener("pointermove", e => { if (e.buttons) rub(e.offsetX, e.offsetY); });
+$("wipeAll").onclick = () => {
+  const W = cv.clientWidth, H = cv.clientHeight, N = still ? 1 : 60; let k = 0; last = null;
+  const step = () => { for (let j = 0; j < 240/N; j++) { const t = k++/240, r = t*6, f = r%1; rub(W*(Math.floor(r)%2 ? 1-f : f), H*(.08+Math.floor(r)*.17)); } if (k < 240) requestAnimationFrame(step); else { cx.clearRect(0,0,W,H); } };
+  step();
+};
+addEventListener("resize", () => { if (cards[now].id === "wipe") chalk(); });
+
+/* ---------- Back end: anyone can add a row, only the owner can read them ---------- */
+const API = "https://xdydlsdbcruwqsezmsvr.supabase.co/rest/v1/", KEY = "sb_publishable_99pl9Z5YulY4EccejAeDKg_-DVi97Cj", preview = !!window.claude;
+const save = async (table, row) => {
+  const res = await fetch(API + table, {method:"POST", headers:{apikey:KEY, "Content-Type":"application/json", Prefer:"return=minimal"}, body:JSON.stringify(row), signal:AbortSignal.timeout?.(15000)});
+  if (!res.ok) throw new Error(res.status);
+};
+
+/* ---------- What would you write? ---------- */
+const wForm = document.querySelector("#write form"), wBtn = wForm.querySelector("button"), wrote = t => $("wrote").textContent = t;
+$("answer").oninput = () => { if (wBtn.dataset.next !== undefined) { delete wBtn.dataset.next; wBtn.textContent = "put it on the board"; wrote("no name attached."); } };
+wForm.onsubmit = async e => {
+  e.preventDefault(); if (wBtn.dataset.next !== undefined) return;   // already saved: the button now moves on
+  const answer = $("answer").value.trim();
+  if (!answer) { wrote("the board is still blank."); $("answer").focus(); return; }
+  if (preview) return wrote("this preview can't save answers.");
+  wBtn.disabled = true; wrote("writing it down...");
+  try { await save("board_answers", {answer}); $("answer").blur(); wrote("it's on the board."); wBtn.textContent = "next"; wBtn.dataset.next = ""; }
+  catch { wrote("that didn't save. try again."); }
+  finally { wBtn.disabled = false; }
+};
+
+/* ---------- Waiting list ---------- */
+const say = t => $("said").textContent = t, form = document.querySelector("#list form"), btn = form.querySelector("button");
+const store = (async () => { try { const [db, user] = await Promise.all([window.claude?.use?.("db"), window.claude?.use?.("user")]); const id = user && await user.id(); return db && id ? {db, id} : null; } catch { return null; } })();
+form.onsubmit = async e => {
+  e.preventDefault(); const email = $("email").value.trim();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { say("that email doesn't look right. check it and try again."); $("email").focus(); return; }
+  btn.disabled = true; say("writing it down...");
+  try {
+    if (!preview) { await save("board_waitlist", {email, favourite_board: pick === null ? null : PICKS[pick][1]}); say("you're on the list. we'll write when the board is back."); $("email").value = ""; return; }
+    const s = await Promise.race([store, new Promise(r => setTimeout(() => r(null), 10000))]);
+    if (!s) return say("this preview can't save emails here, so yours was not added.");
+    await s.db.doc("waitlist/" + s.id).set({email, pick: pick === null ? "" : PICKS[pick][1], at: new Date().toISOString()});
+    say("you're on the list. we'll write when the board is back."); $("email").value = "";
+  } catch { say("that didn't save, so you're not on the list yet. try again."); }
+  finally { btn.disabled = false; }
+};
+$("again").onclick = () => go(0);
+
+const start = d => { if (d?.pick != null) choose(d.pick); if (d?.email) $("email").value = d.email; go(d?.now || 0); };
+const hot = window.claude?.hot; hot?.snapshot?.(() => ({now, pick, email: $("email").value}));
+hot?.ready ? hot.ready(start) : start(hot?.data);
+}
+</script></body></html>
