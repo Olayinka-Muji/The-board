@@ -38,6 +38,7 @@ header .tools{display:flex;gap:8px;flex-wrap:wrap}
 .stats{display:flex;gap:12px;margin:22px 0 8px;flex-wrap:wrap}
 .stat{flex:1 1 160px;border:1px solid var(--line);border-radius:16px;padding:14px 16px}
 .stat b{display:block;font-size:40px;font-weight:500;line-height:1.05}
+.stat small{display:block;margin-top:4px}
 section{margin-top:34px}
 section>div:first-child{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
 #answers{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px;margin:0;padding:0;list-style:none}
@@ -76,6 +77,8 @@ td a{color:#fff}
  </header>
  <p class="note" id="who"></p>
  <div class="stats">
+  <div class="stat"><b id="v1">0</b>visits to the wrap<small class="note" id="v1s"></small></div>
+  <div class="stat"><b id="v2">0</b>people who opened the wrap<small class="note" id="v2s"></small></div>
   <div class="stat"><b id="n1">0</b>answers on the board</div>
   <div class="stat"><b id="n2">0</b>on the waiting list</div>
  </div>
@@ -97,7 +100,7 @@ td a{color:#fff}
 const BASE = "https://xdydlsdbcruwqsezmsvr.supabase.co", KEY = "sb_publishable_99pl9Z5YulY4EccejAeDKg_-DVi97Cj";
 const $ = id => document.getElementById(id);
 const say = (t, el = "say") => $(el).textContent = t;
-let session = JSON.parse(localStorage.getItem("board-session") || "null"), creating = false, rows = {answers: [], list: []};
+let session = JSON.parse(localStorage.getItem("board-session") || "null"), creating = false, rows = {answers: [], list: [], visits: []};
 
 const call = async (path, {method = "GET", body, token} = {}) => {
   const res = await fetch(BASE + path, {method, headers: {apikey: KEY, "Content-Type": "application/json", ...(token ? {Authorization: "Bearer " + token} : {})}, body: body && JSON.stringify(body)});
@@ -166,13 +169,14 @@ const open = async () => {
   if (!t) return show(false);
   show(true); $("who").textContent = "loading...";
   try {
-    const [owner, a, w] = await Promise.all([
+    const [owner, a, w, v] = await Promise.all([
       call("/rest/v1/rpc/is_board_owner", {method: "POST", body: {}, token: t}),
       call("/rest/v1/board_answers?select=created_at,answer&order=created_at.desc", {token: t}),
       call("/rest/v1/board_waitlist?select=created_at,email,favourite_board&order=created_at.desc", {token: t}),
+      call("/rest/v1/rpc/board_visit_stats", {method: "POST", body: {}, token: t}),
     ]);
-    if (!owner) { $("who").textContent = `signed in as ${session.email || "this account"}, which can't see the responses. sign out and use the owner's account.`; rows = {answers: [], list: []}; }
-    else { rows = {answers: a, list: w}; $("who").textContent = `signed in as ${session.email || "the owner"} · updated ${when(Date.now())}`; }
+    if (!owner) { $("who").textContent = `signed in as ${session.email || "this account"}, which can't see the responses. sign out and use the owner's account.`; rows = {answers: [], list: [], visits: []}; }
+    else { rows = {answers: a, list: w, visits: v}; $("who").textContent = `signed in as ${session.email || "the owner"} · updated ${when(Date.now())}`; }
   } catch (err) {
     if (err.status === 401) { keep(null); show(false); return say("you were signed out. sign in again."); }
     $("who").textContent = "couldn't load the responses: " + err.message;
@@ -181,6 +185,10 @@ const open = async () => {
 };
 const draw = () => {
   $("n1").textContent = rows.answers.length; $("n2").textContent = rows.list.length;
+  // visits: once per browser session; people: different browsers that opened the page
+  const wv = rows.visits.find(r => r.page === "wrapped") || {}, sv = rows.visits.find(r => r.page === "site");
+  $("v1").textContent = (wv.visits || 0).toLocaleString(); $("v1s").textContent = `${wv.visits_7d || 0} in the last 7 days`;
+  $("v2").textContent = (wv.visitors || 0).toLocaleString(); $("v2s").textContent = `${wv.visitors_7d || 0} in the last 7 days` + (sv ? ` · website: ${sv.visits} visits, ${sv.visitors} people` : "");
   $("answers").replaceChildren(...rows.answers.map(r => {
     const li = document.createElement("li"), p = document.createElement("p"), t = document.createElement("span");
     p.className = "hand"; p.textContent = r.answer; t.className = "note"; t.textContent = when(r.created_at);

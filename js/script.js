@@ -369,6 +369,17 @@ $("form").onsubmit = e => {
   location.href = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent("Message from "+$("name").value)}&body=${encodeURIComponent(body)}`;
   $("status").textContent = `Finish sending in your email app, or write to ${CONTACT_EMAIL}.`;
 };
+const VISITS = "https://xdydlsdbcruwqsezmsvr.supabase.co/rest/v1/", VISITS_KEY = "sb_publishable_99pl9Z5YulY4EccejAeDKg_-DVi97Cj";
+/* ---------- Visits: counted once per browser session, with a random id kept in this browser (no names, no IP) ---------- */
+try {
+  if (!window.claude && !sessionStorage.getItem("board-visit")) {
+    sessionStorage.setItem("board-visit", "1");
+    let who = localStorage.getItem("board-visitor");
+    if (!who) { who = crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2) + Date.now(); localStorage.setItem("board-visitor", who); }
+    fetch(VISITS + "board_visits", {method:"POST", headers:{apikey:VISITS_KEY, "Content-Type":"application/json", Prefer:"return=minimal"}, body:JSON.stringify({page:"site", visitor:who}), keepalive:true}).catch(() => {});
+  }
+} catch {}
+
 const ids = ["name","email","message","idea"], hot = window.claude?.hot;
 hot?.snapshot?.(() => Object.fromEntries(ids.map(i => [i, $(i).value])));
 hot?.ready?.(d => ids.forEach(i => { if (d?.[i]) $(i).value = d[i]; }));

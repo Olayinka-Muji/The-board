@@ -13,3 +13,8 @@ With the "Live Server" extension, right-click `index.html` and choose "Open with
 | The two comments | `QUOTES` in `js/script.js` |
 
 To put it online, upload the whole folder to any web host. Phone tilt needs an https address.
+
+## Before launch
+
+`index.html` is a placeholder ("don't be cheeky… go back to the wrap"). The real website is `preview.html`.
+To launch: delete `index.html`, rename `preview.html` to `index.html`, and remove its `<meta name="robots" content="noindex,nofollow">` line.
