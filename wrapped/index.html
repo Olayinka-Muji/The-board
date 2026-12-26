@@ -454,18 +454,15 @@ addEventListener("resize", () => { if (cards[now].id === "wipe") chalk(); });
 
 /* ---------- Back end: anyone can add a row, only the owner can read them ---------- */
 // Google Sheet: paste your Apps Script web app address here (it ends in /exec). See google-sheet/Code.gs.
-// Answers and emails then go to the Sheet. Left empty, they still go to Supabase.
+// Every answer and email is always saved to Supabase (read them at wrapped/responses.html);
+// with SHEET filled in, a copy also goes to the Google Sheet.
 const SHEET = "";
 const API = "https://xdydlsdbcruwqsezmsvr.supabase.co/rest/v1/", KEY = "sb_publishable_99pl9Z5YulY4EccejAeDKg_-DVi97Cj", preview = !!window.claude;
 const save = async (table, row) => {
-  if (SHEET) {
-    // text/plain keeps this a simple request, which Google accepts from any site
-    const res = await fetch(SHEET, {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body:JSON.stringify({table, row}), signal:AbortSignal.timeout?.(15000)});
-    const out = await res.json();
-    if (!out.ok) throw new Error(out.error);
-    return;
-  }
+  // text/plain keeps this a simple request, which Google accepts from any site; if the copy fails, the save still counts
+  const copy = SHEET ? fetch(SHEET, {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body:JSON.stringify({table, row}), signal:AbortSignal.timeout?.(15000)}).catch(() => {}) : null;
   const res = await fetch(API + table, {method:"POST", headers:{apikey:KEY, "Content-Type":"application/json", Prefer:"return=minimal"}, body:JSON.stringify(row), signal:AbortSignal.timeout?.(15000)});
+  await copy;
   if (!res.ok) throw new Error(res.status);
 };
 
